@@ -1438,6 +1438,40 @@ const RECHECK_FRAMES: [u64; 5] = [4, 12, 40, 120, 400];
 /// all threads.
 const RECHECK_FRAMES_DENSE: [u64; 17] = [2, 2, 2, 2, 4, 4, 8, 8, 16, 16, 32, 32, 64, 64, 128, 128, 256];
 
+/// The looks again of [`RECHECK_FRAMES_DENSE`] with waits that stop growing
+/// while the upload is young (`VACA_RECHECK_YOUNG`, on unless 0): the same
+/// first 64 frames, then every 16 frames until 256 frames after the upload
+/// and every 32 until 1,024 ([`recheck_tail`] after).
+///
+/// A title that writes a texture's view first and fills its memory later
+/// shows, until the next look, what that memory held before: another
+/// texture's bytes. With waits that double, that lasted about as long as the
+/// bytes were late: a texture filled 400 frames after its upload was looked
+/// at 512 frames after it, and a small one then only every 256 frames (run
+/// 141431: 19,985 slots waiting, 102 looks a frame, each slot once in some
+/// 196 frames; the player saw worn road paint drawn with another texture's
+/// picture for seconds, and right once "it loaded"). Now such a texture is
+/// right 16 frames after its bytes at most in its first 256 frames, 32 until
+/// 1,024. 46 looks an upload in place of 17 in those frames.
+const RECHECK_FRAMES_YOUNG: [u64; 46] = young_frames();
+
+const fn young_frames() -> [u64; 46] {
+    let first = [2, 2, 2, 2, 4, 4, 8, 8, 16, 16];
+    let mut frames = [32u64; 46];
+    let mut at = 0;
+    while at < 22 {
+        frames[at] = if at < first.len() { first[at] } else { 16 };
+        at += 1;
+    }
+    frames
+}
+
+/// Whether [`RECHECK_FRAMES_YOUNG`] is the dense schedule (`VACA_RECHECK_YOUNG`).
+fn recheck_young() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("VACA_RECHECK_YOUNG").is_none_or(|v| v != "0"))
+}
+
 /// After the last look of [`RECHECK_FRAMES_DENSE`]: looked at again every
 /// so many frames for good (`VACA_RECHECK_TAIL=<frames>`, 8 to 4096; unset
 /// or 1: [`RECHECK_TAIL_FRAMES`]; 0: off). Run 203905 (the 13 looks before,
@@ -1534,6 +1568,16 @@ mod recheck_tail_tests {
         assert_eq!(tail_frames(Some("2")), 8);
         assert_eq!(tail_frames(Some("100000")), 4096);
     }
+
+    #[test]
+    fn the_young_schedule_stops_growing() {
+        let frames = super::RECHECK_FRAMES_YOUNG;
+        assert_eq!(frames[..10], [2, 2, 2, 2, 4, 4, 8, 8, 16, 16]);
+        assert!(frames[10..22].iter().all(|&wait| wait == 16));
+        assert!(frames[22..].iter().all(|&wait| wait == 32));
+        assert_eq!(frames[..22].iter().sum::<u64>(), 256);
+        assert_eq!(frames.iter().sum::<u64>(), 1024);
+    }
 }
 
 /// Whether [`RECHECK_FRAMES_DENSE`] is the schedule (`VACA_RECHECK_DENSE`).
@@ -1545,7 +1589,11 @@ fn recheck_dense() -> bool {
 /// The frames between an upload and its looks again, each counted from the
 /// look before.
 fn recheck_frames() -> &'static [u64] {
-    if recheck_dense() { &RECHECK_FRAMES_DENSE } else { &RECHECK_FRAMES }
+    match (recheck_dense(), recheck_young()) {
+        (true, true) => &RECHECK_FRAMES_YOUNG,
+        (true, false) => &RECHECK_FRAMES_DENSE,
+        (false, _) => &RECHECK_FRAMES,
+    }
 }
 
 /// Slots with no host texture at all admitted just over the 72% room line.

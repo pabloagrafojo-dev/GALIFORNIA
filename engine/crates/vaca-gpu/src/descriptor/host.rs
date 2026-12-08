@@ -523,10 +523,54 @@ pub(crate) fn neutral_all_kinds() -> bool {
     *ON.get_or_init(|| std::env::var_os("VACA_NEUTRAL_ALL_KINDS").is_none_or(|v| v != "0"))
 }
 
-/// The gray (0x80 in every channel) stand-in texture of `kind`, made once.
-fn neutral_of(kind: Neutral) -> Option<&'static ID3D12Resource> {
-    static TEXTURES: [std::sync::OnceLock<Option<ID3D12Resource>>; 4] = [const { std::sync::OnceLock::new() }; 4];
-    TEXTURES[kind as usize].get_or_init(|| make_neutral(kind)).as_ref()
+/// The stand-in texture of `kind`, made once: gray (0x80 in every channel),
+/// or the dark one for views that hold colour ([`neutral_dark_texel`]).
+fn neutral_of(kind: Neutral, colour: bool) -> Option<&'static ID3D12Resource> {
+    static TEXTURES: [std::sync::OnceLock<Option<ID3D12Resource>>; 8] = [const { std::sync::OnceLock::new() }; 8];
+    let texel = if colour { neutral_dark_texel() } else { neutral_texel() };
+    TEXTURES[kind as usize + if colour { 4 } else { 0 }].get_or_init(|| make_neutral(kind, texel)).as_ref()
+}
+
+/// Whether a view of DXGI format `format` holds colour: the sRGB formats
+/// (R8G8B8A8, BC1, BC2, BC3, B8G8R8A8, B8G8R8X8, BC7). A title's normals,
+/// masks and data are in the others.
+fn colour_format(format: u32) -> bool {
+    matches!(format, 29 | 72 | 75 | 78 | 91 | 93 | 99)
+}
+
+/// Whether `view` is of a colour format ([`colour_format`]) and gets the
+/// dark stand-in (`VACA_NEUTRAL_DARK=0`: the gray one, as before).
+fn neutral_is_colour(view: &View) -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if !*ON.get_or_init(|| std::env::var_os("VACA_NEUTRAL_DARK").is_none_or(|v| v != "0")) {
+        return false;
+    }
+    match view {
+        View::Shader(_, Some(desc)) => colour_format(desc[0]),
+        // (The view's format, or the texture's where the view leaves it out.)
+        View::Placed(false, resource, desc) if resource[0] != 1 => {
+            colour_format(if desc[0] != 0 { desc[0] } else { resource[8] })
+        }
+        _ => false,
+    }
+}
+
+/// The stand-in's texel for views that hold colour: a dark gray, 0x2a (0.16
+/// as the shader reads it), with the gray's alpha (`VACA_NEUTRAL_ALPHA=<0 to
+/// 255>`: another alpha, for these alone).
+///
+/// The gray stand-in reads 0.5 in every channel. That is right for normals
+/// and masks, but as a colour it is far lighter than the leaves, bark and
+/// asphalt it stands in for (0.05 to 0.2): every texture new to a slot showed
+/// as a light patch for the frame or two before its upload had run (run
+/// 141431: 271,012 stand-ins in two minutes, seen as flashes on trees and the
+/// road).
+fn neutral_dark_texel() -> [u8; 4] {
+    static ALPHA: std::sync::OnceLock<Option<u8>> = std::sync::OnceLock::new();
+    let alpha = *ALPHA.get_or_init(|| std::env::var("VACA_NEUTRAL_ALPHA").ok().and_then(|v| v.trim().parse().ok()));
+    let gray = neutral_texel();
+    let alpha = alpha.unwrap_or(gray[3]);
+    if gray[0] == gray[1] { [0x2a, 0x2a, 0x28, alpha] } else { [gray[0], gray[1], gray[2], alpha] }
 }
 
 /// The stand-in's texel: gray 0x80 in every channel, or magenta with the
@@ -549,9 +593,9 @@ fn neutral_texel() -> [u8; 4] {
     }
 }
 
-/// Makes the gray stand-in of `kind` ([`neutral_of`]): one level of
-/// R8G8B8A8 0x80, every face of a cube filled.
-fn make_neutral(kind: Neutral) -> Option<ID3D12Resource> {
+/// Makes the stand-in of `kind` ([`neutral_of`]): one level of R8G8B8A8
+/// `texel`, every face of a cube filled.
+fn make_neutral(kind: Neutral, texel: [u8; 4]) -> Option<ID3D12Resource> {
     let (dimension, depth_or_array) = match kind {
         Neutral::Flat => (D3D12_RESOURCE_DIMENSION_TEXTURE2D, 1u16),
         Neutral::Line => (D3D12_RESOURCE_DIMENSION_TEXTURE1D, 1),
@@ -564,7 +608,6 @@ fn make_neutral(kind: Neutral) -> Option<ID3D12Resource> {
     // SAFETY: the buffer's mapping; plain creation and recording,
     // waited for before what it names goes.
     unsafe {
-        let texel = neutral_texel();
         for at in 0..64 {
             std::ptr::copy_nonoverlapping(texel.as_ptr(), data.add(at * 4), 4);
         }
@@ -719,7 +762,7 @@ fn neutral_for(view: &View, at: D3D12_CPU_DESCRIPTOR_HANDLE) -> Option<ID3D12Res
             return None;
         }
     };
-    let (Some(texture), Some(host)) = (neutral_of(kind), host()) else {
+    let (Some(texture), Some(host)) = (neutral_of(kind, neutral_is_colour(view)), host()) else {
         null_for(view, at);
         return None;
     };
@@ -4482,14 +4525,18 @@ impl HostHeap {
             return false;
         };
         let now = crate::host::now_ms();
+        // What the slot shows is another texture, kept until this one's
+        // upload ([`kept_meanwhile`]): no wait for a texture that is not
+        // the one away.
+        let stand_in = wait != 0 && stood_in(std::ptr::from_ref(self) as usize, index, key);
         {
             let mut away = self.away.lock().unwrap_or_else(|e| e.into_inner());
             match away.get(&index) {
-                Some(&(was, since)) if was == key && now.saturating_sub(since) < wait => return false,
+                Some(&(was, since)) if was == key && !stand_in && now.saturating_sub(since) < wait => return false,
                 Some(&(was, _)) if was == key => {
                     away.remove(&index);
                 }
-                _ if wait == 0 => {}
+                _ if wait == 0 || stand_in => {}
                 _ => {
                     away.insert(index, (key, now));
                     return false;
@@ -6575,6 +6622,9 @@ impl HostHeap {
                     let kept = kept_meanwhile(&old, &view, std::ptr::from_ref(self) as usize, index);
                     rewritten(kin, kept);
                     if kept {
+                        // (Not this texture: let go at once if the new one's
+                        // memory turns out not to be there.)
+                        note_stood_in(std::ptr::from_ref(self) as usize, index, shown);
                         timer.is(M_KEPT);
                         drop(held);
                         self.unmake_stale(index, stale);
@@ -8162,6 +8212,43 @@ fn kept_meanwhile(old: &View, new: &View, heap: usize, index: u32) -> bool {
     }
 }
 
+/// Slots that go on showing a view of another texture than their record's,
+/// kept until the new one is made ([`kept_meanwhile`], of a [`Kin`] that is
+/// not the same texture): by heap and slot, the record they show. A leaf
+/// lock: nothing is taken under it.
+static STOOD_IN: Mutex<Option<std::collections::HashMap<(usize, u32), u64>>> = Mutex::new(None);
+
+/// Stand-ins of another texture let go at once because the new texture's
+/// memory was not mapped ([`stood_in`]), since the start.
+static STOOD_IN_GONE: AtomicU64 = AtomicU64::new(0);
+
+fn note_stood_in(heap: usize, index: u32, shown: u64) {
+    let mut map = STOOD_IN.lock().unwrap_or_else(|e| e.into_inner());
+    map.get_or_insert_with(Default::default).insert((heap, index), shown);
+}
+
+/// Whether slot `index`, made from the record `shown`, shows it as a
+/// stand-in for another texture ([`note_stood_in`]); forgotten when asked
+/// (the slot is made null or from its own record after this).
+/// `VACA_STAND_IN_AWAY=0`: never.
+///
+/// A slot written with a view of another texture of the same kind keeps
+/// showing the old one until the new one's upload. Where the new one's
+/// memory was not mapped yet, `HostHeap::texture_slot_gone` held the old
+/// picture for three seconds more, as it does for a texture the title moves:
+/// a wall's or the road's slot showed a texture that had nothing to do with
+/// it for that long.
+fn stood_in(heap: usize, index: u32, shown: u64) -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if !*ON.get_or_init(|| std::env::var_os("VACA_STAND_IN_AWAY").is_none_or(|v| v != "0")) {
+        return false;
+    }
+    let was = STOOD_IN.lock().unwrap_or_else(|e| e.into_inner()).as_mut().and_then(|map| map.remove(&(heap, index)));
+    let is = was == Some(shown);
+    STOOD_IN_GONE.fetch_add(u64::from(is), std::sync::atomic::Ordering::Relaxed);
+    is
+}
+
 /// The memory span and fingerprint each slot's host copy was last uploaded
 /// from whole (`HostHeap::texture_slot_recheck`), by heap and slot. Kept when
 /// the slot is written again (the queue's own record is dropped then), which
@@ -8267,7 +8354,7 @@ fn rewritten(kin: Kin, kept: bool) {
     let n: u64 = REWRITTEN[..4].iter().map(|n| n.load(Relaxed)).sum();
     if n.is_multiple_of(5000) {
         tracing::info!(
-            "slots that showed a texture and were written with another, since the start: {} of the same kind elsewhere, {} of another size, {} others, {} of another dimension; {} of them kept what they showed meanwhile (VACA_KEEP_SHOWN); moved ones checked: {} with the same bytes kept ({} of them by what the copy was uploaded from), {} with other bytes shown neutral (VACA_KEEP_SHOWN=checked)",
+            "slots that showed a texture and were written with another, since the start: {} of the same kind elsewhere, {} of another size, {} others, {} of another dimension; {} of them kept what they showed meanwhile (VACA_KEEP_SHOWN); moved ones checked: {} with the same bytes kept ({} of them by what the copy was uploaded from), {} with other bytes shown neutral (VACA_KEEP_SHOWN=checked); {} kept ones let go at once as the new texture's memory was not there (VACA_STAND_IN_AWAY)",
             REWRITTEN[0].load(Relaxed),
             REWRITTEN[1].load(Relaxed),
             REWRITTEN[2].load(Relaxed),
@@ -8275,7 +8362,8 @@ fn rewritten(kin: Kin, kept: bool) {
             REWRITTEN[4].load(Relaxed),
             CHECKED[0].load(Relaxed),
             CHECKED_BY_PRINT.load(Relaxed),
-            CHECKED[1].load(Relaxed)
+            CHECKED[1].load(Relaxed),
+            STOOD_IN_GONE.load(Relaxed)
         );
     }
 }

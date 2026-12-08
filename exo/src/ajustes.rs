@@ -111,7 +111,7 @@ pub(crate) const DEFAULTS: &[(&str, &str)] = &[
     ("nitidez", "0.2"),
     ("fg", "2"),
     ("pasos", "1"),
-    ("fps_vista", "1"),
+    ("fps_vista", "0"),
     ("pov", "0"),
     ("pantalla_completa", "1"),
     ("controles", "auto"),
@@ -239,7 +239,7 @@ impl Ajustes {
     /// The FPS viewer: 0 nothing, 1 the frame-rate line, 2 the line and the
     /// stats panel, 3 those and the explainer of what limits the frame.
     pub(crate) fn fps_view(&self) -> u8 {
-        self.get("fps_vista").parse().unwrap_or(1)
+        self.get("fps_vista").parse().unwrap_or(0)
     }
 
     /// What the engine reads while the title runs.

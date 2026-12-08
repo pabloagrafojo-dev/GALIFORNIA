@@ -712,9 +712,11 @@ const FIRST_START: [&str; 2] = [
 
 /// Whether this is the first start of this build here: its mark
 /// (`%LOCALAPPDATA%\vaca\advisor-shown\<build>`) is written now, so the next start is not.
-/// `VACA_ADVISOR_FIRST=0`: never shown by itself.
+/// Only with `VACA_ADVISOR_FIRST=1`: by itself the explainer is not shown (2026-12-08: a
+/// player who had not asked for any overlay got the box and its F2 hint at the first start
+/// of every new build).
 fn first_start_of_build() -> bool {
-    if std::env::var_os("VACA_ADVISOR_FIRST").is_some_and(|v| v == "0") {
+    if std::env::var_os("VACA_ADVISOR_FIRST").is_none_or(|v| v != "1") {
         return false;
     }
     let Some(home) = std::env::var_os("LOCALAPPDATA") else { return false };
