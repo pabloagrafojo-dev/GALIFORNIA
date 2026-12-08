@@ -147,6 +147,22 @@ libraries from Microsoft, NVIDIA and AMD aren't included in the repository;
 
 ---
 
+## Acknowledgments
+
+GALIFORNIA wouldn't exist without the people who opened the way. Thank you to
+the authors and contributors of these projects, whose public code and notes
+we read and learned from:
+
+- [VIctory](https://github.com/Marvisak/VIctory) and
+  [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA), where
+  the Vaca engine we build on comes from.
+- [ReVIctory](https://github.com/ReTerryDavis/ReVIctory) and
+  [ReVictory-RDNA3](https://github.com/VGLALALA/ReVictory-RDNA3).
+- [CNF / larp](https://github.com/gamingwithhomie/larp) and
+  [larp-amd](https://github.com/iceboerg00/larp-amd).
+- [PortWatch VI](https://portwatch-vi.xyz/), for keeping track of everyone's
+  progress.
+
 ## Legal notice
 
 **Compliance statement — GALIFORNIA**
