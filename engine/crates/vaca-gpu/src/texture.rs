@@ -2286,6 +2286,10 @@ impl Staging {
     fn note_held(&self) {
         let hash = self.last.lock().unwrap_or_else(|e| e.into_inner()).hash;
         *self.holds.lock().unwrap_or_else(|e| e.into_inner()) = hash.map(|hash| (self.first, hash));
+        // (The exact looks compare with this copy from here on.)
+        if let Some(hash) = hash {
+            crate::verify::held(self.memory as usize, self.read, hash);
+        }
     }
 
     /// Detiles the texture memory into the staging buffer if it changed
@@ -2906,28 +2910,38 @@ pub(crate) fn unchanged(resource: This, first: u32) -> bool {
     if !*ON.get_or_init(|| std::env::var_os("VACA_TEXTURE_SAME").is_none_or(|v| v != "0")) {
         return false;
     }
-    let Some(copy) = crate::resource::made_copy(resource) else {
-        return false;
-    };
-    let Some((from, held)) = *copy.holds.lock().unwrap_or_else(|e| e.into_inner()) else {
-        return false;
-    };
-    let Some((memory, desc)) = crate::resource::texture_memory(resource) else {
-        return false;
-    };
-    let Some(layout) = crate::resource::texture_layout(&desc) else {
-        return false;
-    };
+    held_span(resource, first).is_some_and(|(memory, size, held)| span_holds(memory, size, held) == Some(true))
+}
+
+/// What [`unchanged`] compares: where in title memory the levels are that
+/// `resource`'s host copy holds (address, bytes), and the digest of the
+/// bytes they were filled from. `None`: no host copy, one never filled, or
+/// one that holds fewer levels than a view from `first` shows.
+pub(crate) fn held_span(resource: This, first: u32) -> Option<(usize, usize, Digest)> {
+    let copy = crate::resource::made_copy(resource)?;
+    let (from, held) = (*copy.holds.lock().unwrap_or_else(|e| e.into_inner()))?;
+    let (memory, desc) = crate::resource::texture_memory(resource)?;
+    let layout = crate::resource::texture_layout(&desc)?;
     let layout = &layout.planes[0].layout;
     if from > crate::resource::read_from(layout, first).max(copy.base) {
-        return false;
+        return None;
     }
-    let size = layout.bytes_from(from) as usize;
+    Some((memory as usize, layout.bytes_from(from) as usize, held))
+}
+
+/// Whether title memory `[memory, memory + size)` holds now the bytes of
+/// the digest `held` ([`held_span`]): every byte is read. `None`: none of
+/// it is there. Asks nothing of the texture: for any thread
+/// (`crate::verify`).
+pub(crate) fn span_holds(memory: usize, size: usize, held: Digest) -> Option<bool> {
+    if size == 0 {
+        return None;
+    }
     with_read(size, |read| {
-        if crate::host::read_there(memory, read) == 0 {
-            return false;
+        if crate::host::read_there(memory as *const u8, read) == 0 {
+            return None;
         }
-        digest(read) == held
+        Some(digest(read) == held)
     })
 }
 

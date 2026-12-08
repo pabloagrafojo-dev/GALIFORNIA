@@ -879,6 +879,21 @@ pub(crate) fn read_short(start: u64) {
     }
 }
 
+/// Placed textures (by the start of their memory) an exact look found
+/// holding other bytes than their host copy was filled from
+/// (`crate::verify`), whose slots the next texture pass makes due
+/// ([`HostHeap::texture_slots_exact`]).
+static EXACT_CHANGED: Mutex<Vec<u64>> = Mutex::new(Vec::new());
+
+/// Slots [`HostHeap::texture_slots_exact`] made due, since the start.
+pub(crate) static EXACT_DUE: AtomicU64 = AtomicU64::new(0);
+
+/// The placed texture at `start` holds other bytes than its host copy was
+/// filled from. Locks one mutex of its own and calls nothing.
+pub(crate) fn exact_changed(start: u64) {
+    EXACT_CHANGED.lock().unwrap_or_else(|e| e.into_inner()).push(start);
+}
+
 /// The placed texture at `start` was filled with all that was mapped.
 pub(crate) fn read_all(start: u64) {
     let mut short = SHORT.lock().unwrap_or_else(|e| e.into_inner());
@@ -4074,6 +4089,15 @@ impl HostHeap {
         if told.is_empty() {
             return;
         }
+        // (As `texture_slot_recheck` notes it. Until 2026-12-08 only that one
+        // did, and the pass tells in batches unless `VACA_QUEUE_BATCH=0`: no
+        // moved texture was ever known by what its copy was uploaded from.)
+        let heap = std::ptr::from_ref(self) as usize;
+        for (index, _, _, what) in told.iter() {
+            if let Told::Recheck(_, at, print, _, _) = what {
+                note_uploaded_from(heap, *index, *at, *print);
+            }
+        }
         let mut textures = self.queue(super::queue_site::TELL);
         for (index, write, frame, what) in told.drain(..) {
             match what {
@@ -4270,6 +4294,39 @@ impl HostHeap {
         for &slot in &slots {
             textures.changed(slot, frame, frame + 1);
         }
+        slots.len()
+    }
+
+    /// Makes the slots of the textures an exact look found changed
+    /// ([`exact_changed`]) due now, as a write of their memory the runtime
+    /// told of would: the pass uploads them if their host copy does not hold
+    /// those bytes (`crate::texture::unchanged`). Slots tables read are left
+    /// to their draws. Returns how many.
+    /// shortcut: kept in one place for all heaps, as [`SHORT`].
+    pub(crate) fn texture_slots_exact(&self, frame: u64) -> usize {
+        if self.sampler {
+            return 0;
+        }
+        let starts = std::mem::take(&mut *EXACT_CHANGED.lock().unwrap_or_else(|e| e.into_inner()));
+        if starts.is_empty() {
+            return 0;
+        }
+        let mut slots: Vec<u32> = {
+            let placed = self.placed.lock().unwrap_or_else(|e| e.into_inner());
+            starts.iter().flat_map(|&start| placed.slots_at(start)).collect()
+        };
+        slots.sort_unstable();
+        slots.dedup();
+        slots.retain(|&slot| !self.tabled_lately(slot, frame));
+        if slots.is_empty() {
+            return 0;
+        }
+        let mut textures = self.queue(super::queue_site::MADE_DUE);
+        slots.retain(|&slot| textures.was_uploaded(slot));
+        for &slot in &slots {
+            textures.changed(slot, frame, frame);
+        }
+        EXACT_DUE.fetch_add(slots.len() as u64, std::sync::atomic::Ordering::Relaxed);
         slots.len()
     }
 

@@ -1821,6 +1821,32 @@ fn painted_at(at: u64) {
 /// The wait and look count of an upload's first look: at
 /// [`painted_every_for`]'s pace for memory found painted before
 /// ([`PAINTED_AT`]), else as given.
+/// For `crate::verify`: the format, width and height of the texture a placed
+/// view shows (zeros of another view).
+fn verify_what(view: Option<&View>) -> [u32; 3] {
+    match view {
+        Some(View::Placed(false, resource, _)) => [resource[8], resource[4], resource[6]],
+        _ => [0; 3],
+    }
+}
+
+/// For `crate::verify`: the texture the placed view in title slot `index`
+/// shows, the first level it shows, and [`verify_what`] of it. The texture
+/// is not made here if it was never (`crate::resource::texture_at` makes one
+/// on first use: an uploaded slot's is made).
+fn placed_for_verify(heap: &crate::descriptor::Heap, index: u32) -> Option<(This, u32, [u32; 3])> {
+    let view = heap.handle(index).and_then(crate::descriptor::view)?;
+    let View::Placed(false, resource, desc) = &view else {
+        return None;
+    };
+    if resource[0] == 1 {
+        return None;
+    }
+    let address = u64::from(desc[10]) | u64::from(desc[11]) << 32;
+    let texture = crate::resource::texture_at(address, resource)?;
+    Some((texture, crate::resource::first_mip(desc), verify_what(Some(&view))))
+}
+
 fn first_look(at: u64, wait: u64, looks: u8, len: u64) -> (u64, u8) {
     let every = painted_every_for(len);
     if every > 0
@@ -4759,6 +4785,7 @@ impl State {
                 host.texture_slots_bake_written(frame);
             }
             host.texture_slots_short(frame);
+            host.texture_slots_exact(frame);
         });
         before(1, || {
             // The slots of textures whose first level with memory (levels
@@ -4991,6 +5018,13 @@ impl State {
                 if looked == print {
                     HEAP_TEXTURES_RECHECKED[0].fetch_add(1, Ordering::Relaxed);
                     outcome(slot_outcome::UNCHANGED);
+                    // (One uploaded ahead, on a queue of its own, had no
+                    // digest yet when the pass told of its upload.)
+                    if crate::verify::looked(at, len, print, frame)
+                        && let Some((resource, first, what)) = placed_for_verify(heap, index)
+                    {
+                        crate::verify::watch(index, resource, first, what, Some((len, print)), frame);
+                    }
                     let next = if looks == PAINTED && painted_every_for(len) > 0 {
                         Some((painted_every_for(len), PAINTED))
                     } else {
@@ -5053,6 +5087,7 @@ impl State {
                 if mapped == 0 {
                     HEAP_TEXTURES_AWAY.fetch_add(1, Ordering::Relaxed);
                     outcome(slot_outcome::AWAY);
+                    crate::verify::waiting(index, address, len, 0, resource, desc);
                     // Streamed out: what the slot showed is let go.
                     rest(0, || host.texture_slot_gone(index));
                     tells.tell(index, write, Told::Later(frame, most));
@@ -5320,6 +5355,9 @@ impl State {
                     let memory = if again.is_none() && heap_recheck() { crate::texture::title_span(resource, first) } else { None };
                     memory.map(|(at, len)| (at, len, crate::texture::fingerprint(at, len)))
                 });
+                if let (Some((_, len, print)), true) = (memory, placed.is_some()) {
+                    crate::verify::watch(index, resource, first, verify_what(view.as_ref()), Some((len, print)), frame);
+                }
                 tells.tell(index, write, match memory {
                     Some((at, len, print)) => {
                         let (wait, looks) = first_look(at, again_in, looks_next, len);
@@ -5446,6 +5484,11 @@ impl State {
                 let memory = if again.is_none() && heap_recheck() { crate::texture::staged_memory(resource) } else { None };
                 memory.map(|(at, len)| (at, len, crate::texture::fingerprint(at, len)))
             });
+            // (Its host copy holds these bytes once the list has run:
+            // `crate::verify::held`.)
+            if let Some((at, ..)) = staged_fingerprint {
+                crate::verify::uploading(at);
+            }
             rest(6, || crate::texture::unstage(resource));
             SPENT.fetch_add(bytes, Ordering::Relaxed);
             since_asked += bytes;
