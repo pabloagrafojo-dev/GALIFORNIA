@@ -4106,6 +4106,7 @@ impl HostHeap {
         looks: u8,
         uploaded: u64,
     ) {
+        note_uploaded_from(std::ptr::from_ref(self) as usize, index, at, print);
         let mut textures = self.queue(super::queue_site::TELL);
         textures.note_served(index, write, crate::frame::current());
         textures.recheck(index, write, due, at, print, looks, uploaded);
@@ -4556,7 +4557,7 @@ impl HostHeap {
             // (As `mirror`.)
             let stale = self.note_buffer(index, Some(&view), true);
             let old = view_at(shown as u32, (shown >> 32) as u32);
-            let kept = old.is_some_and(|old| kept_meanwhile(&old, &view));
+            let kept = old.is_some_and(|old| kept_meanwhile(&old, &view, std::ptr::from_ref(self) as usize, index));
             if shown == 0 || !kept {
                 #[cfg(feature = "diagnostics")]
                 note_before(index, shown, "neutral");
@@ -6571,7 +6572,7 @@ impl HostHeap {
                 // ([`keep_shown`]): black, then grey for a frame or two is
                 // what popped.
                 if is_texture_view(&old) {
-                    let kept = kept_meanwhile(&old, &view);
+                    let kept = kept_meanwhile(&old, &view, std::ptr::from_ref(self) as usize, index);
                     rewritten(kin, kept);
                     if kept {
                         timer.is(M_KEPT);
@@ -6601,7 +6602,7 @@ impl HostHeap {
                     return Some((view, already_tabled));
                 }
                 let old = view_at(shown as u32, (shown >> 32) as u32);
-                let kept = old.is_some_and(|old| kept_meanwhile(&old, &view));
+                let kept = old.is_some_and(|old| kept_meanwhile(&old, &view, std::ptr::from_ref(self) as usize, index));
                 if shown == 0 || !kept {
                     #[cfg(feature = "diagnostics")]
                     note_before(index, shown, "neutral, new texture");
@@ -8143,16 +8144,80 @@ pub(crate) fn stand_ins() -> (u64, u64) {
 
 /// Whether `old` stays in a slot rewritten with `new` until `new`'s upload
 /// runs ([`keep_shown`], [`keep_checked`]).
-fn kept_meanwhile(old: &View, new: &View) -> bool {
+fn kept_meanwhile(old: &View, new: &View, heap: usize, index: u32) -> bool {
     match kin(old, new) {
         Kin::Same => true,
         Kin::Moved if keep_checked() => {
-            let same = moved_whole(old, new);
+            // First by what the slot's copy was uploaded from: the old memory
+            // may be gone or written over by now, and the copy still right.
+            let by_print = moved_same_print(heap, index, old, new);
+            if by_print {
+                CHECKED_BY_PRINT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            }
+            let same = by_print || moved_whole(old, new);
             CHECKED[usize::from(!same)].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             same
         }
         kin => kin.kept(keep_shown()),
     }
+}
+
+/// The memory span and fingerprint each slot's host copy was last uploaded
+/// from whole (`HostHeap::texture_slot_recheck`), by heap and slot. Kept when
+/// the slot is written again (the queue's own record is dropped then), which
+/// is when [`moved_same_print`] asks. A leaf lock: nothing is taken under it.
+static UPLOADED_FROM: Mutex<Option<std::collections::HashMap<(usize, u32), (u64, u64, u64)>>> = Mutex::new(None);
+
+/// Moved slots kept because the new memory holds what the copy was uploaded
+/// from ([`moved_same_print`]), since the start; counted in `CHECKED[0]` too.
+static CHECKED_BY_PRINT: AtomicU64 = AtomicU64::new(0);
+
+fn note_uploaded_from(heap: usize, index: u32, at: (u64, u64), print: u64) {
+    let mut map = UPLOADED_FROM.lock().unwrap_or_else(|e| e.into_inner());
+    map.get_or_insert_with(Default::default).insert((heap, index), (at.0, at.1, print));
+}
+
+/// Whether the texture `new` describes, placed elsewhere than `old` with the
+/// same description, holds at the same place inside it the very bytes slot
+/// `index`'s host copy was uploaded from: the title moved the texture, and
+/// the copy the slot shows is the right picture, whatever the old memory
+/// holds now (a title that moves a texture gives the old place to another at
+/// once: `moved_whole` then finds other bytes there, and the slot showed the
+/// grey stand-in for a frame: 174,312 of 176,246 moved slots in run 124223,
+/// seen as flicker on trees and the road). False where nothing is known.
+/// `VACA_KEEP_BY_PRINT=0`: not asked.
+fn moved_same_print(heap: usize, index: u32, old: &View, new: &View) -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if !*ON.get_or_init(|| std::env::var_os("VACA_KEEP_BY_PRINT").is_none_or(|v| v != "0")) {
+        return false;
+    }
+    let (View::Placed(false, resource, from), View::Placed(false, _, to)) = (old, new) else {
+        return false;
+    };
+    let at = |d: &[u32]| u64::from(d[10]) | u64::from(d[11]) << 32;
+    let (old_at, new_at) = (at(from), at(to));
+    let Some(bytes) = crate::resource::placed_bytes(resource) else {
+        return false;
+    };
+    let known = UPLOADED_FROM
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+        .and_then(|map| map.get(&(heap, index)).copied());
+    let Some((span_at, len, print)) = known else {
+        return false;
+    };
+    match span_inside(span_at, len, old_at, bytes) {
+        Some(offset) if new_at != 0 => crate::texture::fingerprint(new_at + offset, len) == print,
+        _ => false,
+    }
+}
+
+/// Where `[span_at, span_at + len)` begins inside `[base, base + bytes)`, if
+/// it lies there whole and is not empty.
+fn span_inside(span_at: u64, len: u64, base: u64, bytes: u64) -> Option<u64> {
+    let offset = span_at.checked_sub(base)?;
+    (base != 0 && len != 0 && offset.checked_add(len)? <= bytes).then_some(offset)
 }
 
 /// Whether the memories of two placed texture views of one description begin
@@ -8202,13 +8267,14 @@ fn rewritten(kin: Kin, kept: bool) {
     let n: u64 = REWRITTEN[..4].iter().map(|n| n.load(Relaxed)).sum();
     if n.is_multiple_of(5000) {
         tracing::info!(
-            "slots that showed a texture and were written with another, since the start: {} of the same kind elsewhere, {} of another size, {} others, {} of another dimension; {} of them kept what they showed meanwhile (VACA_KEEP_SHOWN); moved ones checked: {} with the same bytes kept, {} with other bytes shown neutral (VACA_KEEP_SHOWN=checked)",
+            "slots that showed a texture and were written with another, since the start: {} of the same kind elsewhere, {} of another size, {} others, {} of another dimension; {} of them kept what they showed meanwhile (VACA_KEEP_SHOWN); moved ones checked: {} with the same bytes kept ({} of them by what the copy was uploaded from), {} with other bytes shown neutral (VACA_KEEP_SHOWN=checked)",
             REWRITTEN[0].load(Relaxed),
             REWRITTEN[1].load(Relaxed),
             REWRITTEN[2].load(Relaxed),
             REWRITTEN[3].load(Relaxed),
             REWRITTEN[4].load(Relaxed),
             CHECKED[0].load(Relaxed),
+            CHECKED_BY_PRINT.load(Relaxed),
             CHECKED[1].load(Relaxed)
         );
     }
@@ -9613,6 +9679,17 @@ void main() {
         q.changed(3, 10, 10);
         q.written(20, 11, 0, false);
         assert_eq!(q.due(11, 100)[0].0, 20);
+    }
+
+    #[test]
+    fn a_span_lies_inside_a_texture_or_nowhere() {
+        assert_eq!(span_inside(0x1000, 0x100, 0x1000, 0x100), Some(0));
+        assert_eq!(span_inside(0x1040, 0x40, 0x1000, 0x100), Some(0x40));
+        assert_eq!(span_inside(0x1040, 0xc1, 0x1000, 0x100), None);
+        assert_eq!(span_inside(0x0fff, 0x10, 0x1000, 0x100), None);
+        assert_eq!(span_inside(0x1000, 0, 0x1000, 0x100), None);
+        assert_eq!(span_inside(0x10, 0x10, 0, 0x100), None);
+        assert_eq!(span_inside(u64::MAX - 1, 8, 0x1000, 0x100), None);
     }
 
     #[test]

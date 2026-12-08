@@ -234,8 +234,12 @@ fn write_settings(chosen: &Chosen) -> Result<(), Box<dyn std::error::Error>> {
         ("VACA_AMBIENT_CHROMA_SCRUB", "0".into()),
         ("VACA_AMBIENT_SPECULAR", String::new()),
         ("VACA_DYNAMIC_SLOTS", crate::ajustes::DYNAMIC_SLOTS_SEGUROS.into()),
-        // Ronda 10c: 1, not `checked` (the white flashes were its gray stand-in).
-        ("VACA_KEEP_SHOWN", "1".into()),
+        // 2026-12-08: `checked` again. With 1 a slot given to another texture of the
+        // same size went on showing the old one: the road in black-speckled rectangles
+        // until it was repainted. The grey flashes `checked` had (ronda 10c) were moved
+        // textures taken for other ones; the engine now knows them by what the slot's
+        // copy was uploaded from.
+        ("VACA_KEEP_SHOWN", "checked".into()),
         ("VACA_HW_RT", String::new()),
         ("VACA_BVH_BUILDER", String::new()),
         ("VACA_FORCE_MFG_RTX40", String::new()),
@@ -337,11 +341,9 @@ fn prepare(
         ("VACA_SHOW_AFTER", "1".into()),
         ("VACA_SHOW_NEW_LATER", "1".into()),
         ("VACA_TABLED_REREAD", "1".into()),
-        // Ronda 10 (2026-12-01): 1, not `checked`. `checked` showed the gray stand-in in
-        // 99.3 % of the slots the title moved (412,018 of 414,069 in run 034059, ~29 a frame
-        // for 1-3 frames): the white flashes on trunks, leaves, car glass and the road.
-        // With 1: 0.0 gray a frame (run 050005), same ms per draw, the user sees them gone.
-        ("VACA_KEEP_SHOWN", "1".into()),
+        // `checked` (2026-12-08): see `write_settings`. Ronda 10 had 1 here because
+        // `checked` showed the grey stand-in in 99.3 % of the slots the title moved.
+        ("VACA_KEEP_SHOWN", "checked".into()),
         ("VACA_LEAVE_OUT", "02384a60fda6f2d0,731a39171b568298".into()),
         // Ronda 10d (2026-12-01): the measured set of `vaca play` (apps/vaca/src/play.rs
         // SETTINGS), which `run` (what GALIFORNIA starts) never applies. Left out: the four that change
