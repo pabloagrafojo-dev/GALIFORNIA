@@ -1,0 +1,84 @@
+# --- Juego propietario: nunca se sube -------------------------------
+/game/*
+!/game/COLOCA-AQUI-EL-JUEGO.md
+!/game/README.md
+
+# --- Estado de ejecuci?n y datos personales ------------------------
+/cache/
+/data/
+/logs/
+/mediciones/
+/galifornia-rutas.txt
+*.log
+*.done
+*.csv
+*.sqlite
+*.nsys-rep
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+
+# --- Binarios locales (se publican como Release, no en el repo) ----
+/GALIFORNIA.exe
+/runtime/neon-engine.exe
+/runtime/*.exe
+/runtime/*.dll
+/runtime/*.pdb
+/runtime/D3D12/
+/runtime/fidelityfx/
+/runtime/nvidia-sdk/
+
+# --- Build ---------------------------------------------------------
+/engine/target/
+/exo/target/
+/engine/tests/fixtures/**/target/
+**/*.pdb
+**/*.ilk
+**/*.exp
+**/*.lib
+**/*.obj
+**/*.o
+**/*.rlib
+**/*.rmeta
+
+# --- Herramientas / temporales -------------------------------------
+/herramientas/_claude/
+/herramientas/__pycache__/
+**/__pycache__/
+*.pyc
+*.tmp
+*.bak
+*.old
+*.crash-*
+/galifornia-vivo.txt
+/galifornia-camara.txt
+
+# --- Copias de trabajo, capturas y ajustes personales (8-dic) -------
+# _intercambio guarda ejecutables anteriores y material de analisis del
+# juego: nunca se sube.
+/_intercambio/
+/capturas/
+/galifornia-ojos.txt
+*.tar
+*.tgz
+*.zip
+*.dmp
+/publicar/
+
+# --- Notas internas y pruebas: se quedan en el PC (8-dic) ---------
+/docs/
+/AUDIT-COMPLETO.html
+/CHANGELOG.md
+/LEEME.md
+/PORTABLE.md
+/RENDIMIENTO.md
+/declaracion_cumplimiento_normativo.txt
+/galifornia-ajustes.txt
+/herramientas/*
+!/herramientas/README.md
+!/herramientas/compilar.cmd
+!/herramientas/verificar.cmd
+!/herramientas/verificar.py
+!/herramientas/diagnostico-cuelgue.cmd
