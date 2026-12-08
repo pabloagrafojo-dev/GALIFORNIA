@@ -262,8 +262,7 @@ fn fallo_conocido(log: &Path) -> Option<&'static str> {
     }
 }
 
-/// The shader cache brought up to date (`neon-engine.exe preload`, as
-/// `claude\preload.cmd`): every shader of the title translated and every
+/// The shader cache brought up to date (`neon-engine.exe preload`): every shader of the title translated and every
 /// pipeline the runs have noted made, with the switches that change the
 /// translation set as the game runs them (`main.rs`) and the hardware ray
 /// tracing's too, so the cache serves the game with or without it.

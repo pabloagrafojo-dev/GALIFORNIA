@@ -44,7 +44,6 @@
 **/*.rmeta
 
 # --- Herramientas / temporales -------------------------------------
-/herramientas/_claude/
 /herramientas/__pycache__/
 **/__pycache__/
 *.pyc
