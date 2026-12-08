@@ -1,0 +1,37 @@
+name: Windows build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          cache: true
+
+      - name: Build engine
+        working-directory: engine
+        run: cargo build --release --locked -p vaca --features ab
+
+      - name: Build launcher
+        working-directory: exo
+        run: cargo build --release
+
+      - name: Launcher tests
+        working-directory: exo
+        run: cargo test
+
+      - name: Check binaries
+        shell: pwsh
+        run: |
+          if (!(Test-Path "engine/target/release/vaca.exe")) { throw "falta vaca.exe" }
+          if (!(Test-Path "exo/target/release/GALIFORNIA.exe")) { throw "falta GALIFORNIA.exe" }
+          Write-Host "Build OK"

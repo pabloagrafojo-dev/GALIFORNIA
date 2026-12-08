@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070611">
+<title>AI — Galifornia · GALIFORNIA</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{
+  --ink:#080710;--paper:#fff1ec;--muted:rgba(255,239,235,.58);
+  --violet:#7162ff;--purple:#9e3ed8;--pink:#ff4e9b;--coral:#ff777e;--orange:#ffad75;--sun:#ffd18b;--aqua:#77e1dc;
+  --line:rgba(255,241,239,.17);--mono:'DM Mono',monospace;--sans:'DM Sans',Arial,sans-serif;--display:'Oswald','Arial Narrow',sans-serif;
+  --ease:cubic-bezier(.19,1,.22,1);--waterline:58%;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans)}
+button,input{font:inherit}button{color:inherit}button:focus-visible,input:focus-visible{outline:2px solid var(--aqua);outline-offset:4px}
+#app{position:relative;width:100%;height:100svh;min-height:540px;overflow:hidden;background:#080710;isolation:isolate}
+/* The intro is a single silent hit-area: no copy, button or instructions are shown. */
+#waterGL{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;background:radial-gradient(ellipse at 50% 58%,#0d101b 0%,#030309 60%,#010106 100%)}
+.no-webgl #waterGL{background:radial-gradient(ellipse at 50% 58%,rgba(37,34,65,.4),transparent 40%),repeating-radial-gradient(ellipse at 50% 58%,transparent 0 26px,rgba(150,129,255,.09) 27px 28px,transparent 30px 54px),linear-gradient(180deg,#020208 0%,#05040c 47%,#080816 100%);background-size:auto,auto 100%,auto;animation:fallback-water 8s ease-in-out infinite alternate}
+@keyframes fallback-water{to{background-position:center,52% 56%,center}}
+#intro{position:absolute;inset:0;z-index:40;overflow:hidden;cursor:pointer;opacity:1;visibility:visible;transition:opacity 1.25s ease,visibility 1.25s}
+#intro.fade-black{opacity:0;visibility:hidden;pointer-events:none}
+.intro-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 5%,rgba(0,0,0,.12) 48%,rgba(0,0,0,.82) 100%),linear-gradient(180deg,rgba(0,0,0,.45),transparent 36%,rgba(0,0,0,.24))}
+/* Hidden overhead light: only its cone and the lit pool on the water are visible. */
+.light-cone{position:absolute;z-index:2;inset:-9% 0 0;opacity:0;pointer-events:none;clip-path:polygon(49.65% 0,50.35% 0,69% 100%,31% 100%);background:linear-gradient(180deg,rgba(255,235,220,.25) 0%,rgba(255,223,214,.12) 30%,rgba(255,150,185,.065) 66%,transparent 100%);filter:blur(19px);transition:opacity 2.8s ease}
+.light-core{position:absolute;z-index:2;left:50%;top:0;width:min(64vw,850px);height:73%;transform:translateX(-50%);opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 76%,rgba(255,143,183,.13),rgba(255,198,168,.075) 23%,rgba(158,112,255,.035) 44%,transparent 69%);filter:blur(28px);transition:opacity 3s ease}
+#intro.lit .light-cone,#intro.lit .light-core{opacity:1}
+/* Above-water part of the rising object. The lower edge is clipped by the surface. */
+.logo-aperture{position:absolute;inset:0;z-index:5;pointer-events:none;clip-path:inset(0 0 calc(100% - var(--waterline)) 0)}
+.logo-object{position:absolute;top:14%;left:50%;width:min(620px,75vw,112vh);height:auto;opacity:0;transform:translate(-50%,100vh) scale(.82) rotateX(7deg);transform-origin:50% 50%;filter:drop-shadow(0 24px 24px rgba(0,0,0,.52)) drop-shadow(0 0 26px rgba(255,78,155,.12));will-change:transform,opacity,filter}
+#intro.rising .logo-object{animation:object-rise 4.85s cubic-bezier(.16,.86,.18,1) .08s both}
+@keyframes object-rise{
+  0%{opacity:0;transform:translate(-50%,100vh) scale(.82) rotateX(7deg);filter:blur(12px) drop-shadow(0 22px 32px #000)}
+  38%{opacity:1;filter:blur(1px) drop-shadow(0 20px 28px rgba(0,0,0,.78)) drop-shadow(0 0 30px rgba(255,78,155,.14))}
+  65%{transform:translate(-50%,-1.7vh) scale(1.018) rotateX(0deg);filter:blur(0) drop-shadow(0 15px 23px rgba(0,0,0,.7)) drop-shadow(0 0 35px rgba(255,92,168,.2))}
+  79%{transform:translate(-50%,.55vh) scale(.996) rotateX(0deg)}
+  91%{transform:translate(-50%,-.18vh) scale(1.003)}
+  100%{opacity:1;transform:translate(-50%,0) scale(1) rotateX(0deg);filter:drop-shadow(0 18px 26px rgba(0,0,0,.72)) drop-shadow(0 0 28px rgba(255,78,155,.16))}
+}
+.logo-art{display:block;width:100%;height:auto;overflow:visible}
+/* The emerging mark is vertically inverted. Its water reflection mirrors that orientation back, with ripple distortion. */
+.reflection-window{position:absolute;z-index:4;left:50%;top:var(--waterline);width:min(620px,75vw,112vh);height:min(37vh,330px);overflow:hidden;opacity:0;transform:translateX(-50%);pointer-events:none;mask-image:linear-gradient(to bottom,rgba(0,0,0,.66) 0%,rgba(0,0,0,.33) 37%,rgba(0,0,0,.11) 72%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.66) 0%,rgba(0,0,0,.33) 37%,rgba(0,0,0,.11) 72%,transparent 100%)}
+.reflection-art{position:absolute;left:0;top:0;width:100%;height:auto;transform:none;transform-origin:center;filter:url(#waterRipple) saturate(.92) brightness(.74);opacity:.73}
+#intro.rising .reflection-window{animation:reflection-in 2.9s ease 2.05s both}
+@keyframes reflection-in{0%{opacity:0;filter:blur(7px)}55%{opacity:.82;filter:blur(1px)}100%{opacity:.68;filter:blur(.2px)}}
+.reflection-glow{position:absolute;z-index:3;left:50%;top:var(--waterline);width:min(74vw,900px);height:19vh;transform:translate(-50%,-40%);opacity:0;pointer-events:none;background:radial-gradient(ellipse,rgba(255,93,158,.18) 0%,rgba(150,85,255,.095) 28%,rgba(255,177,132,.055) 44%,transparent 72%);filter:blur(22px)}
+#intro.rising .reflection-glow{animation:glow-breath 5.2s ease-in-out 2s infinite alternate;opacity:1}
+@keyframes glow-breath{to{transform:translate(-50%,-40%) scaleX(1.26) scaleY(.72);opacity:.56}}
+.surface-ripple{position:absolute;z-index:6;left:50%;top:var(--waterline);width:10vw;height:4vh;border:1px solid rgba(255,185,211,.48);border-radius:50%;transform:translate(-50%,-50%) scale(.12,.34);opacity:0;filter:blur(.35px);pointer-events:none}
+#intro.rising .surface-ripple{animation:ripple-expand 4.8s ease-out 1.45s infinite}
+#intro.rising .surface-ripple.r2{animation-delay:2.1s}#intro.rising .surface-ripple.r3{animation-delay:2.8s}
+@keyframes ripple-expand{0%{transform:translate(-50%,-50%) scale(.12,.34);opacity:0}10%{opacity:.5}100%{transform:translate(-50%,-50%) scale(9.4,4.1);opacity:0}}
+/* Menu reveal: a low-resolution organic noise mask, not a hard cut. */
+#dissolve{position:absolute;inset:0;width:100%;height:100%;z-index:30;display:none;pointer-events:none;image-rendering:auto;filter:blur(.7px)}
+/* Galifornia dusk menu world */
+#menu{position:absolute;inset:0;z-index:5;overflow:hidden;opacity:0;visibility:hidden;transform:scale(1.022);transition:opacity 1.25s ease,transform 2.8s var(--ease),visibility 1.25s;background:#100b20}
+#menu.visible{opacity:1;visibility:visible;transform:scale(1)}
+.menu-world{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#17132e 0%,#56305e 34%,#d95d82 57%,#ffab7b 69%,#28384a 80%,#091522 100%)}
+.menu-world:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,rgba(8,7,18,.91) 0%,rgba(9,7,19,.78) 27%,rgba(11,7,20,.18) 61%,rgba(7,8,18,.05) 100%),linear-gradient(0deg,rgba(5,8,17,.75),transparent 39%);pointer-events:none}
+.menu-world:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 73% 56%,transparent 0 12%,rgba(6,7,17,.13) 37%,rgba(5,5,14,.62) 100%)}
+.landscape{position:absolute;inset:0;width:100%;height:100%;z-index:1;object-fit:cover;opacity:.97}
+.sun-halo{position:absolute;z-index:0;left:13%;right:auto;top:16%;width:clamp(210px,27vw,390px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 40%,#ffe4a6 0%,#ffb27e 29%,#ff6e9a 60%,rgba(158,65,191,.16) 74%,transparent 76%);filter:blur(1px);box-shadow:0 0 85px rgba(255,111,142,.17)}
+.sun-halo:after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(180deg,transparent 0 10%,rgba(56,28,76,.17) 10.4% 12.1%,transparent 12.5% 16.5%);mix-blend-mode:multiply;opacity:.64}
+.ocean{position:absolute;z-index:1;left:0;right:0;bottom:0;height:27%;background:linear-gradient(180deg,rgba(255,158,143,.15),rgba(21,46,61,.8) 22%,#071522 100%);clip-path:polygon(0 4%,13% 13%,28% 8%,41% 15%,55% 7%,70% 13%,85% 4%,100% 11%,100% 100%,0 100%)}
+.ocean:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,201,170,.15) 0 1px,transparent 2px 11px);transform:skewY(-3deg);filter:blur(2px);opacity:.5}
+.city-silhouette{position:absolute;z-index:2;left:0;right:35%;bottom:23%;height:25%;opacity:.7;background:linear-gradient(180deg,rgba(14,14,30,.2),rgba(7,10,20,.95));clip-path:polygon(0 80%,4% 80%,4% 54%,7% 54%,7% 69%,10% 69%,10% 35%,13% 35%,13% 74%,17% 74%,17% 48%,20% 48%,20% 71%,24% 71%,24% 25%,28% 25%,28% 78%,33% 78%,33% 45%,36% 45%,36% 72%,40% 72%,40% 36%,44% 36%,44% 78%,48% 78%,48% 56%,52% 56%,52% 72%,58% 72%,58% 40%,62% 40%,62% 78%,67% 78%,67% 49%,71% 49%,71% 74%,76% 74%,76% 29%,80% 29%,80% 78%,86% 78%,86% 52%,90% 52%,90% 74%,95% 74%,95% 58%,100% 58%,100% 100%,0 100%)}
+.palm{position:absolute;z-index:4;pointer-events:none;opacity:.78;filter:drop-shadow(0 10px 12px rgba(3,5,12,.24))}
+.palm-left{left:-1%;bottom:16%;width:clamp(145px,19vw,275px);height:70%}
+.palm-right{right:1%;bottom:12%;width:clamp(120px,14vw,205px);height:54%;opacity:.55;transform:scaleX(-1)}
+/* Menu interface */
+.topbar{position:absolute;z-index:8;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:27px 4.5vw;color:rgba(255,241,239,.8);font:9px var(--mono);letter-spacing:.22em;text-transform:uppercase}
+.topbar-brand{display:flex;align-items:center;gap:14px}.topbar-brand svg{width:37px;height:29px;filter:drop-shadow(0 0 8px rgba(255,106,169,.18))}.topbar-divider{width:1px;height:22px;background:rgba(255,255,255,.28)}.topbar-text{display:flex;flex-direction:column;gap:4px}.topbar-text strong{font:500 10px var(--mono);letter-spacing:.27em}.topbar-text span{font-size:8px;letter-spacing:.17em;color:rgba(255,239,235,.45)}
+.topbar-right{display:flex;align-items:center;gap:20px}.online-dot{display:inline-block;width:5px;height:5px;margin-right:8px;border-radius:50%;background:var(--aqua);box-shadow:0 0 10px var(--aqua)}
+.home-layout{position:absolute;z-index:7;inset:0;display:grid;grid-template-columns:minmax(320px,40%) 1fr;align-items:center;padding:11vh 7vw 9vh 8vw}
+.brand-block{position:relative;max-width:560px;align-self:center;margin-top:-3vh}
+.brand-kicker{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:rgba(255,231,231,.7);font:9px var(--mono);letter-spacing:.32em;text-transform:uppercase}
+.brand-kicker:before{content:"";height:1px;width:29px;background:linear-gradient(90deg,var(--pink),var(--orange))}
+.brand-title-mark{display:block;width:clamp(155px,17vw,255px);height:auto;transform:scaleY(-1);transform-origin:center;filter:drop-shadow(0 8px 18px rgba(255,74,151,.15))}
+.brand-title{margin:13px 0 0;font:500 clamp(20px,2.3vw,31px)/1 var(--display);letter-spacing:.38em;text-transform:uppercase;color:#fff0ec}
+.brand-sub{margin:17px 0 0 2px;color:rgba(255,232,224,.61);font:9px var(--mono);letter-spacing:.24em;text-transform:uppercase}
+.menu-panel{align-self:center;justify-self:start;margin-left:4vw;width:min(420px,100%);padding:24px 0 18px 33px;border-left:1px solid rgba(255,237,230,.34);position:relative}
+.panel-label{margin:0 0 24px;color:rgba(255,226,223,.56);font:9px var(--mono);letter-spacing:.32em;text-transform:uppercase}
+.menu-nav{display:flex;flex-direction:column;gap:2px}
+.menu-option{position:relative;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;padding:13px 15px 13px 0;cursor:pointer;color:rgba(255,241,239,.64);transition:color .28s,transform .42s var(--ease),background .25s}
+.menu-option:before{content:"";position:absolute;left:-34px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--pink),var(--orange));transform:scaleY(0);transform-origin:center;transition:transform .38s var(--ease)}
+.menu-option .number{font:10px var(--mono);color:rgba(255,220,218,.35);transition:color .28s}.menu-option .option-name{font:500 21px/1 var(--display);letter-spacing:.1em;text-transform:uppercase}.menu-option .arrow{font:14px var(--mono);opacity:0;transform:translateX(-8px);transition:opacity .28s,transform .28s;color:var(--aqua)}
+.menu-option:hover,.menu-option.active{color:#fff7f1;transform:translateX(7px)}.menu-option:hover:before,.menu-option.active:before{transform:scaleY(1)}.menu-option:hover .number,.menu-option.active .number{color:var(--orange)}.menu-option:hover .arrow,.menu-option.active .arrow{opacity:1;transform:translateX(0)}
+.menu-note{margin-top:22px;max-width:310px;min-height:38px;color:rgba(255,230,224,.48);font-size:11px;line-height:1.6}
+.world-caption{position:absolute;z-index:7;right:5.1vw;bottom:8.2vh;text-align:right;color:rgba(255,236,230,.62);font:9px var(--mono);letter-spacing:.25em;text-transform:uppercase}.world-caption strong{display:block;margin-bottom:8px;color:rgba(255,247,239,.92);font:500 clamp(20px,2.5vw,36px)/1 var(--display);letter-spacing:.1em}
+.footer{position:absolute;z-index:8;left:4.5vw;right:4.5vw;bottom:24px;display:flex;justify-content:space-between;align-items:center;color:rgba(255,236,231,.39);font:8px var(--mono);letter-spacing:.2em;text-transform:uppercase}.footer .accent{color:rgba(255,190,181,.74)}
+/* Secondary game screens */
+.subscreen{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:88px 6vw 68px;background:rgba(6,6,17,.76);backdrop-filter:blur(22px);opacity:0;visibility:hidden;transition:opacity .48s ease,visibility .48s}
+.subscreen.active{opacity:1;visibility:visible}
+.subpanel{width:min(850px,100%);max-height:100%;overflow:auto;padding:clamp(24px,4vw,52px);border:1px solid rgba(255,226,224,.19);background:linear-gradient(145deg,rgba(33,22,47,.96),rgba(8,12,25,.96));box-shadow:0 35px 100px rgba(0,0,0,.5);position:relative}
+.subtop{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:27px;padding-bottom:18px;border-bottom:1px solid rgba(255,235,230,.14)}
+.sub-index{font:9px var(--mono);letter-spacing:.28em;color:var(--aqua);text-transform:uppercase}
+.back-btn{border:0;background:transparent;color:rgba(255,241,239,.67);font:9px var(--mono);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;padding:9px 0;transition:color .2s}.back-btn:hover{color:var(--orange)}
+.sub-title{margin:0;font:500 clamp(40px,6vw,74px)/.95 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.sub-copy{max-width:600px;color:rgba(255,235,229,.67);font-size:13px;line-height:1.78;margin:18px 0 30px}
+.action-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:27px}
+.primary-btn,.secondary-btn{padding:14px 20px;border:1px solid rgba(255,235,230,.3);background:linear-gradient(110deg,rgba(255,76,151,.21),rgba(255,170,116,.15));color:#fff5ee;font:10px var(--mono);letter-spacing:.19em;text-transform:uppercase;cursor:pointer;transition:background .28s,border-color .28s,transform .28s}
+.primary-btn:hover{background:linear-gradient(110deg,rgba(255,76,151,.36),rgba(255,170,116,.25));border-color:var(--pink);transform:translateY(-2px)}.secondary-btn{background:transparent;color:rgba(255,241,239,.68)}.secondary-btn:hover{border-color:var(--aqua);color:var(--aqua)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:25px}.slot{min-height:145px;padding:18px;border:1px solid rgba(255,235,230,.14);background:rgba(255,255,255,.025);text-align:left;cursor:pointer;transition:border-color .25s,background .25s,transform .25s}.slot:hover,.slot.selected{border-color:rgba(119,225,220,.62);background:rgba(119,225,220,.065);transform:translateY(-3px)}.slot small{display:block;color:var(--orange);font:9px var(--mono);letter-spacing:.2em;margin-bottom:18px}.slot strong{display:block;font:500 18px var(--display);letter-spacing:.08em;text-transform:uppercase}.slot span{display:block;margin-top:7px;color:rgba(255,237,230,.5);font:10px var(--mono);line-height:1.5}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 34px;margin-top:27px}.setting{padding-bottom:17px;border-bottom:1px solid rgba(255,235,230,.11)}.setting-head{display:flex;justify-content:space-between;gap:16px;margin-bottom:13px;color:rgba(255,242,235,.84);font-size:12px}.setting output{font:10px var(--mono);color:var(--aqua)}input[type=range]{width:100%;accent-color:var(--pink);cursor:pointer}.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid rgba(255,235,230,.1);font-size:12px;color:rgba(255,242,235,.84)}
+.toggle{appearance:none;width:39px;height:22px;border-radius:99px;background:#393345;position:relative;cursor:pointer;transition:background .25s}.toggle:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#aaa0b5;transition:transform .25s,background .25s}.toggle:checked{background:rgba(119,225,220,.42)}.toggle:checked:before{transform:translateX(17px);background:#d9fffa}
+.loading-wrap{margin-top:30px}.loading-top{display:flex;justify-content:space-between;color:rgba(255,241,239,.6);font:9px var(--mono);letter-spacing:.18em;text-transform:uppercase}.load-track{height:2px;margin-top:12px;background:rgba(255,255,255,.14);overflow:hidden}.load-fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--orange),var(--aqua));transition:width .18s linear}
+.game-teaser{display:none;position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse at 62% 44%,rgba(255,95,148,.22),transparent 39%),linear-gradient(150deg,#17112c,#080c18 72%);align-items:center;justify-content:center;text-align:center;padding:30px}.game-teaser.active{display:flex}.game-teaser h2{margin:0;font:500 clamp(48px,8vw,110px)/.9 var(--display);letter-spacing:.06em}.game-teaser p{color:rgba(255,241,239,.56);font:10px var(--mono);letter-spacing:.23em;text-transform:uppercase;margin-top:25px}
+.reduce-motion *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+@media(max-width:900px){
+ .home-layout{grid-template-columns:1fr;padding:13vh 8vw 10vh;align-content:center;gap:28px}.brand-block{margin:0}.brand-title-mark{width:clamp(140px,30vw,205px)}.brand-title{font-size:23px;margin-top:7px}.brand-sub{margin-top:11px}.menu-panel{margin:0 0 0 4px;padding:18px 0 10px 25px;width:min(430px,100%)}.panel-label{margin-bottom:13px}.menu-option{padding:10px 10px 10px 0}.menu-option .option-name{font-size:19px}.menu-note{margin-top:12px;min-height:0}.world-caption{right:7vw;bottom:7vh}.city-silhouette{left:0;right:35%;height:22%}.sun-halo{left:5%;right:auto;top:18%;width:34vw}
+}
+@media(max-width:600px){
+ #app{min-height:520px}.topbar{padding:17px 6vw}.topbar-right{gap:9px;font-size:8px}.topbar-right .edition{display:none}.home-layout{padding:12vh 7vw 12vh;gap:20px}.brand-kicker{font-size:8px;margin-bottom:10px}.brand-title-mark{width:132px}.brand-title{font-size:19px;letter-spacing:.3em}.brand-sub{font-size:8px;letter-spacing:.17em}.menu-panel{padding-left:19px}.menu-option .option-name{font-size:18px}.menu-option .number{font-size:9px}.menu-note{font-size:10px;max-width:270px}.world-caption{display:none}.footer{left:6vw;right:6vw;bottom:14px;font-size:7px}.footer span:last-child{display:none}.sun-halo{width:51vw;left:-3%;right:auto;top:18%}.city-silhouette{left:-20%;right:0;bottom:22%;height:23%}.palm-left{left:-18%;bottom:17%;width:38vw}.palm-right{right:-10%;bottom:16%;width:31vw}.subscreen{padding:70px 5vw 32px}.subpanel{padding:23px 20px}.slots{grid-template-columns:1fr}.slot{min-height:105px}.settings-grid{grid-template-columns:1fr;gap:8px}.sub-title{font-size:45px}.logo-object,.reflection-window{width:min(84vw,82vh)}
+}
+@media(prefers-reduced-motion:reduce){.reduce-motion *{animation:none!important;transition:none!important}}
+
+/* --- Refinement 0.5: corrected WebGL liquid + car-free west-coast menu --- */
+.logo-art{shape-rendering:geometricPrecision;overflow:visible}
+.logo-object{filter:drop-shadow(0 18px 22px rgba(0,0,0,.62)) drop-shadow(0 0 18px rgba(255,87,166,.18))}
+.reflection-art{filter:url(#waterRipple) saturate(.94) brightness(.77);mix-blend-mode:screen}
+.brand-title-mark{filter:drop-shadow(0 7px 17px rgba(255,74,151,.22));}
+#menu{background:#100b20}
+.menu-world{background:linear-gradient(180deg,#14132d 0%,#48315f 30%,#c65381 54%,#ffb27b 69%,#27394b 81%,#071522 100%)}
+.menu-world:before{background:linear-gradient(90deg,rgba(8,7,18,.79) 0%,rgba(9,7,19,.58) 26%,rgba(11,7,20,.08) 57%,rgba(7,8,18,.02) 100%),linear-gradient(0deg,rgba(5,8,17,.72),transparent 42%)}
+.menu-world:after{background:radial-gradient(ellipse at 68% 47%,transparent 0 10%,rgba(6,7,17,.06) 34%,rgba(5,5,14,.46) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
+.landscape{opacity:.83;animation:landscape-drift 88s ease-in-out infinite alternate;transform-origin:center;transform:scaleX(-1)}
+@keyframes landscape-drift{from{transform:scaleX(-1)}to{transform:scaleX(-1) scale(1.022) translate3d(.28%,.12%,0)}}
+.sun-halo{left:12%;right:auto;top:12%;width:clamp(240px,30vw,440px);background:radial-gradient(circle at 43% 42%,#fff0bf 0%,#ffc28a 25%,#ff7b9f 54%,rgba(170,76,191,.2) 72%,transparent 76%);box-shadow:0 0 120px rgba(255,111,142,.28);animation:sunset-breathe 42s ease-in-out infinite alternate}
+@keyframes sunset-breathe{to{transform:scale(1.018);filter:saturate(1.045) brightness(1.018)}}
+.ocean{height:31%;background:linear-gradient(180deg,rgba(255,170,155,.25),rgba(25,51,70,.86) 28%,#061421 100%)}
+.ocean:before{background:repeating-linear-gradient(180deg,rgba(255,211,183,.22) 0 1px,transparent 2px 9px);filter:blur(1.3px);opacity:.48}
+.palm{filter:drop-shadow(0 12px 18px rgba(3,5,12,.35))}
+.palm-left{opacity:.68;width:clamp(165px,21vw,305px)}
+.palm-right{opacity:.43}
+
+to{transform:translate3d(0,0,0);opacity:.94}}
+.topbar{padding:25px 5.2vw}
+.topbar-brand svg{width:42px;height:32px}
+.topbar-divider{height:27px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.42),transparent)}
+.topbar-text strong{font-size:11px;color:#fff4ef}
+.topbar-text span{font-size:8px;color:rgba(255,239,235,.6)}
+.topbar-right{font-size:8px;color:rgba(255,239,235,.72);letter-spacing:.25em}
+.home-layout{grid-template-columns:minmax(320px,44%) 1fr;padding:12vh 8vw 10vh 8.5vw;align-items:center}
+.brand-block{max-width:530px;margin-top:-5vh;animation:brand-float 8s ease-in-out infinite}
+@keyframes brand-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.brand-kicker{color:rgba(255,236,231,.82);font-size:9px;letter-spacing:.36em;margin-bottom:21px}
+.brand-title-mark{width:clamp(185px,21vw,300px)}
+.brand-title{font-size:clamp(24px,2.7vw,37px);letter-spacing:.42em;text-shadow:0 7px 25px rgba(0,0,0,.28)}
+.brand-sub{color:rgba(255,238,230,.78);font-size:10px;letter-spacing:.22em;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.menu-panel{justify-self:end;align-self:center;margin:3vh 1vw 0 0;width:min(380px,100%);padding:24px 8px 18px 20px;border:0;position:relative;isolation:isolate;transform:translateY(-1vh)}
+.menu-panel:before{content:"";position:absolute;z-index:-1;inset:-50px -35px -45px -18px;border-radius:50%;background:radial-gradient(ellipse,rgba(33,15,49,.31),rgba(18,12,35,.12) 48%,transparent 72%);filter:blur(19px);pointer-events:none}
+.menu-panel:after{content:"";position:absolute;left:20px;top:2px;width:62px;height:1px;background:linear-gradient(90deg,var(--pink),var(--orange),transparent);opacity:.9}
+.panel-label{margin:0 0 22px;color:rgba(255,235,230,.74);font-size:8px;letter-spacing:.34em}
+.menu-nav{gap:4px}
+.menu-option{grid-template-columns:30px 1fr auto;gap:14px;padding:17px 4px 17px 0;color:rgba(255,242,239,.73);border-bottom:1px solid rgba(255,237,230,.12)}
+.menu-option:last-child{border-bottom-color:transparent}
+.menu-option:before{left:-1px;top:14px;bottom:14px;width:2px;border-radius:4px;box-shadow:0 0 12px rgba(255,92,159,.52)}
+.menu-option .number{font-size:9px;color:rgba(255,205,204,.48)}
+.menu-option .option-name{font-size:clamp(19px,1.8vw,25px);letter-spacing:.12em;text-shadow:0 3px 14px rgba(0,0,0,.2)}
+.menu-option .arrow{color:var(--orange);font-size:16px}
+.menu-option:hover,.menu-option.active{color:#fff8f1;transform:translateX(9px)}
+.menu-note{margin-top:24px;max-width:300px;min-height:34px;color:rgba(255,235,229,.7);font-size:10px;letter-spacing:.035em;line-height:1.75}
+.world-caption{display:none}
+.world-caption strong{font-size:clamp(23px,3vw,42px);letter-spacing:.14em;text-shadow:0 4px 20px rgba(0,0,0,.35)}
+.footer{left:5.2vw;right:5.2vw;bottom:20px;color:rgba(255,238,231,.53);text-shadow:0 1px 7px rgba(0,0,0,.45)}
+/* Secondary screens remain part of the landscape: content floats without modal cards. */
+.subscreen{align-items:center;justify-content:flex-start;padding:95px 8.5vw 68px 9vw;background:linear-gradient(90deg,rgba(8,7,19,.82),rgba(8,7,19,.56) 52%,rgba(8,7,19,.15));backdrop-filter:blur(9px)}
+.subpanel{width:min(800px,100%);max-height:100%;overflow:auto;padding:8px 0 18px 0;border:0;background:transparent;box-shadow:none;position:relative}
+.subpanel:before{content:"";position:absolute;left:-25px;top:4px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--pink),var(--orange),transparent);opacity:.8}
+.subtop{margin-bottom:34px;padding:0;border:0}
+.sub-index{color:#ffb4ba;font-size:9px;letter-spacing:.32em}
+.sub-title{font-size:clamp(47px,6.6vw,82px);letter-spacing:.055em;text-shadow:0 7px 26px rgba(0,0,0,.36)}
+.sub-copy{max-width:570px;color:rgba(255,238,230,.78);font-size:13px;line-height:1.85;text-shadow:0 2px 8px rgba(0,0,0,.32)}
+.back-btn{color:rgba(255,239,233,.7);border-bottom:1px solid rgba(255,239,233,.22);letter-spacing:.24em}
+.back-btn:hover{color:var(--orange);border-color:var(--orange)}
+.action-row{gap:23px}
+.primary-btn,.secondary-btn{padding:13px 0;border:0;border-bottom:1px solid rgba(255,218,214,.55);background:transparent;color:#fff5ee;font-size:9px;letter-spacing:.23em}
+.primary-btn{border-image:linear-gradient(90deg,var(--pink),var(--orange)) 1;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.primary-btn:hover,.secondary-btn:hover{background:transparent;border-color:var(--aqua);color:var(--aqua);transform:translateY(-2px)}
+.secondary-btn{color:rgba(255,241,239,.7);border-color:rgba(255,241,239,.28)}
+.slots{grid-template-columns:1fr;gap:0;margin-top:22px;max-width:660px}
+.slot{display:grid;grid-template-columns:minmax(160px,.9fr) 1.2fr 1.2fr;align-items:center;gap:15px;min-height:0;padding:16px 5px;border:0;border-bottom:1px solid rgba(255,235,230,.17);background:transparent}
+.slot:hover,.slot.selected{border-color:rgba(255,175,160,.8);background:linear-gradient(90deg,rgba(255,92,159,.09),transparent 80%);transform:translateX(5px)}
+.slot small{margin:0;color:var(--orange)}.slot strong{font-size:18px}.slot span{margin:0}
+.settings-grid{gap:21px 36px;margin-top:23px;max-width:690px}
+.setting{padding-bottom:13px;border-bottom:1px solid rgba(255,235,230,.16)}
+.setting-head{color:rgba(255,242,235,.9)}
+input[type=range]{accent-color:var(--pink)}
+.toggle-row{max-width:690px;border-color:rgba(255,235,230,.16);color:rgba(255,242,235,.9)}
+.toggle{background:rgba(255,255,255,.18)}
+.toggle:checked{background:rgba(255,113,166,.57)}
+.game-teaser{background:radial-gradient(ellipse at 65% 42%,rgba(255,95,148,.22),transparent 39%),linear-gradient(150deg,#17112c,#080c18 72%)}
+@media(max-width:900px){
+ .home-layout{grid-template-columns:1fr;padding:12vh 8vw 13vh;align-content:center;gap:16px}
+ .brand-block{margin:0;max-width:480px}
+ .brand-title-mark{width:clamp(145px,26vw,205px)}
+ .menu-panel{justify-self:start;margin:0 0 0 2px;padding:16px 0 7px 9px;width:min(430px,100%);transform:none}
+ .menu-panel:before{inset:-25px -35px -20px -20px}
+ .menu-panel:after{left:9px;top:0}
+ .menu-option{padding:12px 3px 12px 0}
+ .menu-option .option-name{font-size:20px}
+ .menu-note{margin-top:13px}
+ 
+ .world-caption{right:7vw;bottom:7vh}
+}
+@media(max-width:600px){
+ .topbar{padding:16px 6vw}.topbar-brand svg{width:35px;height:27px}.topbar-text span{font-size:7px}
+ .home-layout{padding:10vh 7vw 15vh;gap:13px;align-content:center}
+ .brand-kicker{font-size:7px;margin-bottom:10px}.brand-title-mark{width:130px}.brand-title{font-size:20px;margin-top:8px;letter-spacing:.3em}.brand-sub{font-size:8px;margin-top:10px}
+ .menu-panel{width:min(360px,100%);padding-left:9px}.panel-label{margin-bottom:10px}.menu-option{padding:10px 3px 10px 0}.menu-option .option-name{font-size:18px}.menu-option .number{font-size:8px}.menu-note{font-size:9px;max-width:250px;min-height:0}
+ 
+ .world-caption{display:none}.footer{left:6vw;right:6vw;bottom:13px;font-size:6px}.sun-halo{width:53vw;left:-5%;right:auto;top:15%}
+ .subscreen{padding:76px 7vw 35px;align-items:center}.subpanel{padding:4px 0 12px}.subpanel:before{left:-13px}.subtop{margin-bottom:24px}.slots{grid-template-columns:1fr}.slot{grid-template-columns:1fr 1fr;gap:5px 12px;padding:13px 2px}.slot span{grid-column:1/-1}.settings-grid{grid-template-columns:1fr;gap:8px}.sub-title{font-size:48px}.logo-object,.reflection-window{width:min(84vw,82vh)}
+}
+
+
+/* Earlier visual refinements: remove the oversized background watermark and slow the sunset drift.
+   The intro mark and its water reflection now use complementary vertical orientations.
+   The main-menu logo keeps its soft, fading reflected treatment. */
+.brand-title-mark{transform:scaleY(-1)}
+.brand-reflection-wrap{
+  position:relative;
+  width:clamp(185px,21vw,300px);
+  height:clamp(58px,7.2vw,102px);
+  margin-top:-1px;
+  overflow:hidden;
+  pointer-events:none;
+  opacity:.88;
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.62) 0%,rgba(0,0,0,.34) 48%,transparent 100%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.62) 0%,rgba(0,0,0,.34) 48%,transparent 100%);
+}
+.brand-reflection-mark{
+  display:block;
+  width:100%;
+  height:auto;
+  transform:none;
+  transform-origin:center top;
+  opacity:.58;
+  filter:url(#waterRipple) saturate(.94) brightness(.88) drop-shadow(0 8px 14px rgba(255,87,166,.16));
+  mix-blend-mode:screen;
+  animation:brand-reflection-breathe 7s ease-in-out infinite alternate;
+}
+@keyframes brand-reflection-breathe{
+  from{opacity:.42;filter:url(#waterRipple) saturate(.9) brightness(.78) drop-shadow(0 5px 10px rgba(255,87,166,.12))}
+  to{opacity:.64;filter:url(#waterRipple) saturate(1.02) brightness(.98) drop-shadow(0 9px 18px rgba(255,137,156,.22))}
+}
+/* Clear, unmistakable colour feedback on the menu's hover/focus state. */
+.menu-option{isolation:isolate;overflow:visible}
+.menu-option:after{
+  content:"";position:absolute;z-index:-1;left:-13px;right:4px;top:5px;bottom:5px;
+  border-radius:2px;pointer-events:none;opacity:0;transform:translateX(-7px);
+  background:linear-gradient(90deg,rgba(255,77,157,.19) 0%,rgba(255,132,137,.12) 48%,rgba(255,190,126,.035) 82%,transparent 100%);
+  transition:opacity .28s ease,transform .38s var(--ease);
+}
+.menu-option:hover:after,.menu-option:focus-visible:after,.menu-option.active:after{opacity:1;transform:translateX(0)}
+.menu-option:hover .option-name,.menu-option:focus-visible .option-name,.menu-option.active .option-name{
+  color:#ffc0b0;
+  background:linear-gradient(95deg,#ff78b2 0%,#ffb18b 54%,#ffe0a2 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:0 0 18px rgba(255,103,166,.34);
+}
+.menu-option:hover .number,.menu-option:focus-visible .number,.menu-option.active .number{color:#ffd18b}
+.menu-option:hover .arrow,.menu-option:focus-visible .arrow,.menu-option.active .arrow{color:#8cebe3;text-shadow:0 0 12px rgba(119,225,220,.5)}
+.menu-option:focus-visible{outline:1px solid rgba(255,178,139,.68);outline-offset:5px}
+@media(max-width:900px){
+  .brand-reflection-wrap{width:clamp(145px,26vw,205px);height:clamp(48px,8vw,82px)}
+}
+@media(max-width:600px){
+  .brand-reflection-wrap{width:130px;height:48px}
+}
+@media(prefers-reduced-motion:reduce){.brand-reflection-mark{animation:none}}
+
+
+
+/* v0.9 — composición solicitada: menú, edificios y soles a la izquierda;
+   marca AI y reflejo a la derecha. La pieza que emerge y su espejo se invierten
+   juntos para mantener la lectura física de la superficie del agua. */
+.topbar{flex-direction:row-reverse}
+.footer{flex-direction:row-reverse}
+.home-layout{
+  grid-template-columns:minmax(320px,1fr) minmax(320px,44%);
+  padding:12vh 8.5vw 10vh 8vw;
+}
+.menu-panel{
+  grid-column:1;grid-row:1;justify-self:start;
+  margin:3vh 0 0 0;
+  padding:24px 20px 18px 8px;
+  transform:translateY(-1vh);
+  transform-origin:left center;
+}
+.menu-panel:after{left:8px}
+.menu-panel:before{inset:-50px -18px -45px -35px}
+.brand-block{
+  grid-column:2;grid-row:1;justify-self:end;
+  text-align:right;margin-top:-5vh;
+}
+.brand-kicker{flex-direction:row-reverse;justify-content:flex-start}
+.brand-title-mark,.brand-reflection-wrap{margin-left:auto;margin-right:0}
+.brand-reflection-wrap{transform:translateX(0)}
+@media(max-width:900px){
+  .home-layout{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:16px;padding:12vh 8vw 13vh}
+  .menu-panel{grid-column:1;grid-row:1;justify-self:start;margin:0;padding:16px 0 7px 9px;width:min(430px,100%);transform:none;transform-origin:left center}
+  .menu-panel:before{inset:-25px -35px -20px -20px}
+  .menu-panel:after{left:9px;top:0}
+  .brand-block{grid-column:1;grid-row:2;justify-self:end;margin:0;max-width:480px;text-align:right}
+  .brand-kicker{flex-direction:row-reverse;justify-content:flex-start;margin-bottom:12px}
+  .brand-title-mark,.brand-reflection-wrap{margin-left:auto;margin-right:0}
+}
+@media(max-width:600px){
+  .home-layout{grid-template-rows:auto auto;padding:10vh 7vw 15vh;gap:13px;align-content:center}
+  .menu-panel{grid-row:1;width:min(360px,100%);padding:10px 0 7px 9px}
+  .brand-block{grid-row:2;justify-self:end;max-width:100%}
+  .brand-kicker{font-size:7px;margin-bottom:8px}
+  .brand-title-mark{width:130px}
+  .brand-reflection-wrap{width:130px;height:48px}
+  .topbar{flex-direction:row-reverse}
+  .footer{flex-direction:row-reverse}
+}
+
+
+
+/* v0.10 — luz difusa y marca completa saliendo del agua, a escala del reflejo. */
+:root{
+  --intro-mark-width:min(540px,62vw,62vh);
+  --intro-submerge:clamp(13px,3.2vh,26px);
+}
+.light-cone{
+  inset:auto;left:50%;top:-5%;
+  width:min(94vw,960px);height:91%;
+  transform:translateX(-50%);clip-path:none;
+  background:radial-gradient(ellipse 42% 108% at 50% 0%,
+    rgba(255,239,226,.145) 0%,rgba(255,213,218,.085) 35%,
+    rgba(204,143,255,.035) 68%,transparent 100%);
+  filter:blur(37px);mix-blend-mode:screen;opacity:0;transition:none;
+}
+.light-cone::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,239,226,.075),rgba(255,179,198,.035) 48%,transparent 100%);
+  clip-path:polygon(45% 0,55% 0,84% 100%,16% 100%);
+  filter:blur(48px);opacity:.72;
+}
+.light-core{
+  left:50%;top:var(--waterline);width:min(76vw,780px);height:clamp(118px,23vh,220px);
+  transform:translate(-50%,-52%);
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,178,190,.17) 0%,rgba(255,181,173,.105) 26%,rgba(164,117,244,.045) 54%,transparent 76%);
+  filter:blur(34px);opacity:0;transition:none;
+}
+#intro.lit .light-cone,#intro.lit .light-core{opacity:1}
+.logo-object{
+  top:auto;bottom:calc(100% - var(--waterline) - var(--intro-submerge));
+  width:var(--intro-mark-width);height:auto;
+}
+.reflection-window{
+  top:var(--waterline);left:50%;width:var(--intro-mark-width);height:auto;
+  aspect-ratio:258 / 195;max-height:none;transform:translateX(-50%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.76) 0%,rgba(0,0,0,.49) 36%,rgba(0,0,0,.22) 70%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.76) 0%,rgba(0,0,0,.49) 36%,rgba(0,0,0,.22) 70%,transparent 100%);
+}
+.reflection-art{width:100%;height:100%;display:block}
+@media(max-width:600px){
+  :root{--intro-mark-width:min(540px,64vw,62vh);--intro-submerge:clamp(12px,3vh,22px)}
+  .light-cone{width:112vw;height:83%;top:0;filter:blur(33px)}
+  .light-core{width:92vw;height:clamp(100px,18vh,165px)}
+}
+
+
+/* GALIFORNIA — piezas añadidas al prototipo v10 para conectarlo con el programa:
+   pestañas de ajustes, selectores para teclado y mando, el menú de pausa,
+   avisos y la barra de carga de verdad. Mismo lenguaje visual. */
+.settings-tabs{display:flex;flex-wrap:wrap;gap:6px 26px;margin:4px 0 6px;max-width:690px}
+.settings-tab{border:0;background:transparent;padding:10px 0 9px;color:rgba(255,239,233,.55);font:9px var(--mono);letter-spacing:.26em;text-transform:uppercase;cursor:pointer;border-bottom:1px solid transparent;transition:color .25s,border-color .25s}
+.settings-tab:hover,.settings-tab:focus-visible{color:#fff5ee}
+.settings-tab.active{color:#fff5ee;border-image:linear-gradient(90deg,var(--pink),var(--orange)) 1;border-bottom-width:1px;border-bottom-style:solid}
+.settings-hint{display:block;margin-top:5px;color:rgba(255,232,224,.52);font:9.5px/1.5 var(--sans);letter-spacing:.01em}
+.settings-note{max-width:690px;margin:14px 0 0;color:rgba(255,226,218,.6);font:9px var(--mono);letter-spacing:.18em;text-transform:uppercase}
+.settings-note strong{color:var(--orange);font-weight:400}
+.settings-toggles{max-width:690px;margin-top:6px}
+.toggle-row label{display:flex;flex-direction:column;cursor:pointer}
+.chooser{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:9px 2px;border:0;border-bottom:1px solid rgba(255,235,230,.2);background:transparent;color:#fff5ee;font:500 14px var(--display);letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:border-color .25s,color .25s}
+.chooser:before{content:"‹";color:rgba(255,214,200,.45);font:15px var(--mono)}
+.chooser:after{content:"›";color:rgba(255,214,200,.45);font:15px var(--mono)}
+.chooser:hover,.chooser:focus-visible{border-color:var(--aqua);color:var(--aqua);outline:none}
+.chooser:hover:before,.chooser:hover:after,.chooser:focus-visible:before,.chooser:focus-visible:after{color:var(--aqua)}
+.setting input[type=range]:focus-visible,.toggle:focus-visible{outline:1px solid rgba(119,225,220,.8);outline-offset:5px}
+.slot[disabled]{cursor:default;opacity:.55;transform:none}
+.slot .slot-when{color:rgba(255,239,233,.78)}
+.save-result{min-height:22px;margin:18px 0 0;color:var(--aqua);font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.save-result.error{color:#ff9aa8}
+.mini-list{max-width:560px;margin-top:20px}
+.mini-list div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid rgba(255,235,230,.12);color:rgba(255,237,230,.62);font:10px var(--mono);letter-spacing:.08em}
+.mini-list div strong{color:rgba(255,245,238,.88);font-weight:400}
+.load-fill.indeterminate{width:100%;background-size:200% 100%;background-image:linear-gradient(90deg,transparent 0%,var(--pink) 25%,var(--orange) 50%,var(--aqua) 75%,transparent 100%);animation:load-sweep 1.8s linear infinite}
+@keyframes load-sweep{from{background-position:200% 0}to{background-position:-200% 0}}
+.load-hint{margin-top:16px;color:rgba(255,232,224,.5);font:9px var(--mono);letter-spacing:.16em;text-transform:uppercase}
+#toast{position:absolute;z-index:60;left:50%;bottom:64px;max-width:min(680px,86vw);padding:13px 20px;transform:translate(-50%,16px);opacity:0;pointer-events:none;border-left:2px solid var(--pink);background:rgba(10,8,22,.9);color:#fff1ec;font:11px/1.6 var(--sans);box-shadow:0 18px 50px rgba(0,0,0,.45);transition:opacity .35s ease,transform .45s var(--ease)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.error{border-left-color:#ff6b86}
+.pad-hints{position:absolute;z-index:8;left:5.2vw;bottom:46px;display:flex;gap:18px;color:rgba(255,238,231,.42);font:8px var(--mono);letter-spacing:.18em;text-transform:uppercase}
+.pad-hints b{display:inline-grid;place-items:center;min-width:17px;height:17px;margin-right:6px;padding:0 4px;border:1px solid rgba(255,235,230,.35);border-radius:9px;color:rgba(255,245,238,.85);font:8px var(--mono)}
+/* Pausa: la misma composición — menú a la izquierda, marca AI y su reflejo a la
+   derecha — sobre el atardecer un poco más oscuro, como un juego en pausa. */
+.mode-pausa .menu-world{filter:brightness(.72) saturate(.92)}
+.mode-pausa .menu-world:before{background:linear-gradient(90deg,rgba(6,5,15,.9) 0%,rgba(8,6,17,.7) 30%,rgba(10,7,20,.2) 62%,rgba(7,8,18,.12) 100%),linear-gradient(0deg,rgba(5,8,17,.8),transparent 45%)}
+.mode-pausa .brand-block{animation:none}
+.mode-pausa #intro,.mode-pausa #waterGL{display:none}
+@media(max-width:600px){.pad-hints{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="waterGL" aria-hidden="true"></canvas>
+
+  <main id="menu" aria-label="Menú principal de AI">
+    <div class="menu-world" id="menuWorld">
+      <div class="sun-halo" aria-hidden="true"></div>
+      <svg class="landscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1433"/><stop offset=".48" stop-color="#ad4e87"/><stop offset=".74" stop-color="#ffb27d"/><stop offset="1" stop-color="#253a4a"/></linearGradient>
+          <linearGradient id="seaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f58e96" stop-opacity=".48"/><stop offset=".18" stop-color="#244457"/><stop offset="1" stop-color="#061522"/></linearGradient>
+          <linearGradient id="sunFill" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffe9ab"/><stop offset=".58" stop-color="#ff9a83"/><stop offset="1" stop-color="#f4569e"/></linearGradient>
+          <filter id="softBlur"><feGaussianBlur stdDeviation="17"/></filter>
+        </defs>
+        <rect width="1600" height="900" fill="url(#skyFill)"/>
+        <circle cx="1125" cy="340" r="190" fill="#ff9a9d" opacity=".23" filter="url(#softBlur)"/>
+        <circle cx="1125" cy="340" r="150" fill="url(#sunFill)"/>
+        <g opacity=".37" fill="#4d285a">
+          <rect x="0" y="520" width="1600" height="380"/>
+          <path d="M0 620 L0 548 70 548 70 600 115 600 115 505 174 505 174 612 222 612 222 564 280 564 280 622 340 622 340 540 395 540 395 605 452 605 452 490 515 490 515 616 570 616 570 560 635 560 635 612 690 612 690 525 750 525 750 612 810 612 810 540 875 540 875 620 935 620 935 505 995 505 995 612 1054 612 1054 555 1110 555 1110 610 1170 610 1170 485 1235 485 1235 618 1295 618 1295 535 1355 535 1355 615 1420 615 1420 555 1480 555 1480 620 1540 620 1540 510 1600 510 1600 900 0 900Z"/>
+        </g>
+        <path d="M0 640 Q240 602 430 638 T820 630 T1200 636 T1600 624 L1600 900 L0 900Z" fill="url(#seaFill)"/>
+        <g opacity=".21" stroke="#ffd5c1" stroke-width="2" fill="none"><path d="M660 695 Q1030 670 1450 690"/><path d="M720 724 Q1080 703 1500 721"/><path d="M820 755 Q1150 741 1570 752"/><path d="M880 785 Q1170 774 1600 785"/></g>
+        <path d="M0 790 Q280 742 510 788 T1010 780 T1600 770 L1600 900 L0 900Z" fill="#071322" opacity=".65"/>
+      </svg>
+      <div class="city-silhouette" aria-hidden="true"></div>
+      <div class="ocean" aria-hidden="true"></div>
+      <svg class="palm palm-left" viewBox="0 0 280 600" aria-hidden="true">
+        <path d="M122 600 Q134 445 144 290 Q148 182 166 75" fill="none" stroke="#080b18" stroke-width="20" stroke-linecap="round"/>
+        <path d="M140 305 Q100 196 8 174 Q74 165 130 225 Q73 119 35 100 Q115 117 151 225 Q145 107 181 15 Q188 125 165 225 Q222 119 275 113 Q221 167 171 246 Q240 202 275 210 Q221 266 161 285" fill="#080b18"/>
+      </svg>
+      <svg class="palm palm-right" viewBox="0 0 280 600" aria-hidden="true">
+        <path d="M122 600 Q134 445 144 290 Q148 182 166 75" fill="none" stroke="#080b18" stroke-width="20" stroke-linecap="round"/>
+        <path d="M140 305 Q100 196 8 174 Q74 165 130 225 Q73 119 35 100 Q115 117 151 225 Q145 107 181 15 Q188 125 165 225 Q222 119 275 113 Q221 167 171 246 Q240 202 275 210 Q221 266 161 285" fill="#080b18"/>
+      </svg>
+</div>
+
+    <header class="topbar">
+      <div class="topbar-brand">
+        <svg viewBox="0 0 258 195" aria-hidden="true"><use href="#ai-mark" x="0" y="0" width="258" height="195" transform="translate(0 195) scale(1 -1)"/></svg>
+        <span class="topbar-divider"></span>
+        <span class="topbar-text"><strong>AI</strong><span>GALIFORNIA / OPEN WORLD</span></span>
+      </div>
+      <div class="topbar-right"><span><i class="online-dot"></i>SINGLE PLAYER</span><span class="edition">EDICIÓN COSTA OESTE</span></div>
+    </header>
+
+    <section class="home-layout" id="homeLayout">
+      <div class="brand-block">
+        <div class="brand-kicker">ATLANTIC COAST · ESTADO DORADO</div>
+        <svg class="brand-title-mark" viewBox="0 0 258 195" role="img" aria-label="AI"><use href="#ai-mark" x="0" y="0" width="258" height="195"/></svg>
+        <div class="brand-reflection-wrap" aria-hidden="true">
+          <svg class="brand-reflection-mark" viewBox="0 0 258 195"><use href="#ai-mark" x="0" y="0" width="258" height="195"/></svg>
+        </div>
+      </div>
+      <div class="menu-panel">
+        <p class="panel-label" id="panelLabel">Menú principal <span style="color:var(--pink)">/</span> Selecciona una opción</p>
+        <nav class="menu-nav" id="menuNav" aria-label="Opciones principales"></nav>
+        <p class="menu-note" id="menuNote">Un lugar perfecto para empezar de cero. Otra vez.</p>
+      </div>
+    </section>
+    <div class="world-caption"><strong>WEST COAST DREAMING</strong><span>Sol de frente. Problemas detrás.</span></div>
+    <div class="pad-hints" aria-hidden="true"><span><b>A</b>Elegir</span><span><b>B</b>Volver</span><span><b>LB RB</b>Pestañas</span></div>
+    <footer class="footer"><span>AI INTERACTIVE</span><span class="accent">GALIFORNIA · ATLANTIC COAST</span><span>GALIFORNIA · BUILD 0.10</span></footer>
+
+    <section class="subscreen" data-screen="story" aria-label="Nueva partida">
+      <div class="subpanel">
+        <div class="subtop"><span class="sub-index">01 / Nuevo comienzo</span><button class="back-btn" data-back>← Volver</button></div>
+        <h2 class="sub-title">Todo empieza<br>en la costa.</h2>
+        <p class="sub-copy">Galifornia te recibe con las puertas abiertas, un cielo imposible y una ciudad que siempre quiere algo de ti. Tienes un coche prestado, una dirección apuntada en una servilleta y cero planes sensatos. Es suficiente para empezar.</p>
+        <p class="sub-copy" id="storyWarn" hidden>Tu partida actual no se pierde: se guarda como copia automática y podrás recuperarla desde <strong>Continuar</strong>.</p>
+        <div class="action-row"><button class="primary-btn" id="beginStory">Comenzar aventura&nbsp; ↗</button><button class="secondary-btn" data-back>Ahora no</button></div>
+      </div>
+    </section>
+    <section class="subscreen" data-screen="continue" aria-label="Continuar partida">
+      <div class="subpanel">
+        <div class="subtop"><span class="sub-index">02 / Partidas guardadas</span><button class="back-btn" data-back>← Volver</button></div>
+        <h2 class="sub-title">Continuar</h2>
+        <p class="sub-copy">«Partida actual» es la última que guardó el juego. Las demás son copias que hiciste con <strong>Guardar</strong> en la pausa. Al cargar una copia, la partida actual se guarda antes como copia automática.</p>
+        <div class="slots" id="slots"></div>
+        <div class="action-row"><button class="primary-btn" id="loadSave">Cargar partida ↗</button></div>
+      </div>
+    </section>
+    <section class="subscreen" data-screen="settings" aria-label="Ajustes">
+      <div class="subpanel">
+        <div class="subtop"><span class="sub-index" id="settingsIndex">03 / Preferencias</span><button class="back-btn" data-back>← Volver</button></div>
+        <h2 class="sub-title" id="settingsTitle">Ajustes</h2>
+        <div class="settings-tabs" id="settingsTabs" role="tablist"></div>
+        <div class="settings-grid" id="settingsGrid"></div>
+        <div class="settings-toggles" id="settingsToggles"></div>
+        <p class="settings-note" id="settingsNote">Se guardan solos · se aplican al arrancar la partida</p>
+        <div class="action-row"><button class="secondary-btn" id="resetSettings">Restaurar valores</button><button class="secondary-btn" data-back>Volver</button></div>
+      </div>
+    </section>
+    <section class="subscreen" data-screen="exit" aria-label="Salir">
+      <div class="subpanel">
+        <div class="subtop"><span class="sub-index">04 / Salir</span><button class="back-btn" data-back>← Volver</button></div>
+        <h2 class="sub-title">¿Te marchas?</h2>
+        <p class="sub-copy">La costa seguirá aquí cuando vuelvas.</p>
+        <div class="action-row"><button class="primary-btn" id="quitApp">Salir de GALIFORNIA ↗</button><button class="secondary-btn" data-back>Quedarme un rato más</button></div>
+      </div>
+    </section>
+    <section class="subscreen" data-screen="save" aria-label="Guardar">
+      <div class="subpanel">
+        <div class="subtop"><span class="sub-index">02 / Guardar</span><button class="back-btn" data-back>← Volver</button></div>
+        <h2 class="sub-title">Guardar</h2>
+        <p class="sub-copy">Guarda una copia de tu partida tal como el juego la guardó por última vez. Si quieres el momento exacto, guarda antes desde el menú del propio juego (tecla <strong>P</strong> o botón <strong>Menú</strong> del mando) y después haz la copia aquí.</p>
+        <div class="action-row"><button class="primary-btn" id="saveNow">Guardar copia ahora ↗</button><button class="secondary-btn" data-back>Volver</button></div>
+        <p class="save-result" id="saveResult"></p>
+        <div class="mini-list" id="saveList"></div>
+      </div>
+    </section>
+    <section class="subscreen" data-screen="quit" aria-label="Salir de la partida">
+      <div class="subpanel">
+        <div class="subtop"><span class="sub-index">04 / Salir</span><button class="back-btn" data-back>← Volver</button></div>
+        <h2 class="sub-title">¿Lo dejamos<br>aquí?</h2>
+        <p class="sub-copy">Lo que no haya guardado el juego se pierde al salir. Si quieres conservarlo, guarda antes desde el menú del juego (tecla P o botón Menú).</p>
+        <div class="action-row"><button class="primary-btn" id="quitToMenu">Salir al menú principal ↗</button><button class="secondary-btn" id="quitToDesktop">Salir al escritorio</button><button class="secondary-btn" data-back>Volver</button></div>
+      </div>
+    </section>
+    <section class="subscreen" data-screen="loading" aria-label="Cargando partida">
+      <div class="subpanel"><div class="subtop"><span class="sub-index">Conectando con Galifornia</span><span class="sub-index">No apagues el motor</span></div><h2 class="sub-title" id="loadTitle">Preparando<br>la aventura.</h2><p class="sub-copy" id="loadCopy">Cargando el mapa, ajustando la radio y buscando aparcamiento...</p><div class="loading-wrap"><div class="loading-top"><span id="loadLabel">Inicializando</span><span id="loadPct"></span></div><div class="load-track"><div class="load-fill indeterminate" id="loadFill"></div></div><p class="load-hint" id="loadHint">La ventana del juego tomará el relevo en cuanto esté lista</p></div></div>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="intro" role="button" tabindex="0" aria-label="Iniciar secuencia de introducción">
+    <div class="light-cone"></div><div class="light-core"></div>
+    <div class="logo-aperture"><svg class="logo-object logo-art" data-mark-orientation="inverted-ai" viewBox="0 0 258 195" aria-hidden="true"><use href="#ai-mark" x="0" y="0" width="258" height="195" transform="translate(0 195) scale(1 -1)"/></svg></div>
+    <div class="reflection-glow"></div>
+    <div class="reflection-window"><svg class="reflection-art logo-art" viewBox="0 0 258 195" aria-hidden="true"><use href="#ai-mark" x="0" y="0" width="258" height="195"/></svg></div>
+    <div class="surface-ripple"></div><div class="surface-ripple r2"></div><div class="surface-ripple r3"></div>
+    <div class="intro-vignette"></div>
+  </div>
+  <canvas id="dissolve" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+</div>
+
+<!-- Shared vector mark: the V/I orientation in the source image, reflected on the water to read as A/I. -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="aiGradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6669ff"/>
+      <stop offset=".22" stop-color="#a445d9"/>
+      <stop offset=".47" stop-color="#e94aa9"/>
+      <stop offset=".68" stop-color="#ff7097"/>
+      <stop offset="1" stop-color="#ffc17b"/>
+    </linearGradient>
+    <linearGradient id="aiSheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset=".34" stop-color="#ffffff" stop-opacity=".055"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="aiEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff8ad1"/>
+      <stop offset=".55" stop-color="#ff4f9e"/>
+      <stop offset="1" stop-color="#ffbf80"/>
+    </linearGradient>
+    <filter id="waterRipple" x="-20%" y="-15%" width="140%" height="145%">
+      <feTurbulence type="fractalNoise" baseFrequency=".009 .052" numOctaves="2" seed="11" result="rippleNoise">
+        <animate attributeName="baseFrequency" values=".008 .035;.018 .095;.011 .055;.008 .035" dur="7.5s" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="rippleNoise" scale="29" xChannelSelector="R" yChannelSelector="B"/>
+    </filter>
+    <symbol id="ai-mark" viewBox="0 0 258 195">
+      <g stroke-linejoin="miter" stroke-miterlimit="2">
+        <!-- V: one continuous, carefully inset silhouette; no texture filter or doubled fill. -->
+        <path d="M7 5 H70 L96 73 L122 5 H185 L96 190 Z" fill="url(#aiGradient)" stroke="#2c1048" stroke-width="8"/>
+        <path d="M7 5 H70 L96 73 L122 5 H185 L96 190 Z" fill="url(#aiSheen)" stroke="url(#aiEdge)" stroke-width="2.1"/>
+        <!-- I: isolated geometry with a clean, even margin. -->
+        <path d="M197 5 H251 V190 H197 Z" fill="url(#aiGradient)" stroke="#2c1048" stroke-width="8"/>
+        <path d="M197 5 H251 V190 H197 Z" fill="url(#aiSheen)" stroke="url(#aiEdge)" stroke-width="2.1"/>
+        <path d="M12 9 H67 L95 80" fill="none" stroke="#fff0ff" stroke-opacity=".28" stroke-width="1.15"/>
+        <path d="M202 10 V184" fill="none" stroke="#fff0ff" stroke-opacity=".24" stroke-width="1.1"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+(()=>{
+  'use strict';
+  const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root.querySelectorAll(s)];
+  const intro=$('#intro'),menu=$('#menu'),waterCanvas=$('#waterGL'),dissolve=$('#dissolve');
+  let introStarted=false,introDone=false,transitionTimer=0,selectedSlot='1',dissolveRAF=0,renderRAF=0;
+  let activity=.035;
+
+  // Procedural black-water surface: layered waves, a Fresnel rim and moving specular glints.
+  const vertex=`attribute vec2 a_pos; varying vec2 v_uv; void main(){v_uv=(a_pos+1.0)*0.5;gl_Position=vec4(a_pos,0.0,1.0);}`;
+  const fragment=`
+  precision highp float;
+  uniform vec2 u_resolution; uniform float u_time; uniform float u_activity;
+  varying vec2 v_uv;
+  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(13.1,7.7);a*=.5;}return v;}
+  float waveHeight(vec2 uv){
+    float t=u_time;float h=0.;
+    h+=.0023*sin(uv.x*18.0+t*.42+sin(uv.y*8.0-t*.17));
+    h+=.0015*sin(uv.x*37.0-uv.y*9.0-t*.56);
+    h+=.0009*sin(uv.x*69.0+uv.y*22.0+t*.34);
+    vec2 p=vec2((uv.x-.5)*1.75,(uv.y-.422)*2.25);float d=length(p);
+    float pulse=smoothstep(0.,.16,u_activity);
+    h+=.0090*sin(d*94.0-t*3.3)*exp(-d*2.4)*pulse;
+    h+=.0048*sin(d*151.0-t*4.4)*exp(-d*3.3)*pulse;
+    return h;
+  }
+  void main(){
+    vec2 uv=gl_FragCoord.xy/u_resolution;float aspect=u_resolution.x/u_resolution.y;float t=u_time;
+    float surface=.422+waveHeight(uv);
+    float waterMask=1.0-smoothstep(surface-.004,surface+.004,uv.y);
+    float darkVignette=1.0-smoothstep(.22,1.15,length((uv-.5)*vec2(aspect,1.0)));
+    vec3 air=vec3(.0018,.0022,.008)+vec3(.008,.006,.02)*pow(max(0.,uv.y),2.0);
+    float cone=exp(-pow(abs(uv.x-.5)*5.2,2.0));
+    float beam=cone*pow(uv.y,1.35)*u_activity;
+    air+=vec3(.075,.035,.065)*beam*.18;
+
+    vec2 p=vec2(uv.x*aspect,uv.y);
+    float n=fbm(p*vec2(8.0,18.0)+vec2(t*.026,-t*.04));
+    float h=waveHeight(uv);
+    float hx=waveHeight(uv+vec2(.0025,0.))-waveHeight(uv-vec2(.0025,0.));
+    float hy=waveHeight(uv+vec2(0.,.0025))-waveHeight(uv-vec2(0.,.0025));
+    vec3 normal=normalize(vec3(-hx*86.0,-hy*76.0,1.0));
+    float fresnel=pow(1.0-max(normal.z,0.0),2.1);
+    vec3 lightDir=normalize(vec3(-.12,.42,.9));
+    vec3 halfVec=normalize(lightDir+vec3(0.,0.,1.));
+    float spec=pow(max(dot(normal,halfVec),0.0),76.0)*u_activity;
+    float longStreak=pow(max(0.0,sin(p.x*15.0+n*7.0+t*.14+normal.x*3.0)),18.0);
+    float fineStreak=pow(max(0.0,sin(p.x*39.0-p.y*12.0+n*15.0-t*.21)),22.0);
+    float edge=exp(-pow((uv.y-surface)*125.0,2.0));
+    float glint=pow(max(0.0,sin(p.x*13.0+fbm(p*30.0+t*.09)*3.2+t*.18)),24.0)*pow(max(0.0,sin(p.y*19.0-t*.12)),7.0);
+    vec3 water=mix(vec3(.002,.004,.011),vec3(.011,.013,.029),smoothstep(.0,.44,uv.y));
+    water+=vec3(.075,.026,.081)*(longStreak*.2+fineStreak*.09);
+    water+=vec3(.22,.12,.19)*(fresnel*.42+spec*.9+edge*.2)*(.3+.7*u_activity);
+    water+=vec3(.15,.055,.12)*beam*.30;
+    float lightPool=exp(-pow((uv.x-.5)*2.65,2.0)-pow((uv.y-.422)*3.3,2.0));
+    water+=vec3(.105,.054,.092)*lightPool*u_activity*.19;
+    water+=vec3(.09,.12,.24)*glint*.15;
+    water+=vec3(.012,.009,.025)*n;
+    water*=.7+.3*darkVignette;
+    vec3 col=mix(air,water,waterMask);
+    float surfaceBand=exp(-pow((uv.y-surface)*48.0,2.0));
+    col+=vec3(.08,.034,.09)*surfaceBand*(.18+.36*u_activity);
+    col*=.72+.28*darkVignette;
+    gl_FragColor=vec4(col,1.0);
+  }`;
+  function compile(gl,type,src){const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(shader));return null;}return shader;}
+  let gl=null,program=null,uniforms={},clockStart=performance.now();
+  try{
+    gl=waterCanvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});
+    if(gl){const vs=compile(gl,gl.VERTEX_SHADER,vertex),fs=compile(gl,gl.FRAGMENT_SHADER,fragment);if(vs&&fs){program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(gl.getProgramParameter(program,gl.LINK_STATUS)){gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(program,'a_pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);['u_resolution','u_time','u_activity'].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));}else{console.warn(gl.getProgramInfoLog(program));program=null;}}}
+  }catch(err){console.warn('WebGL no disponible; se activa el fondo alternativo.',err);}
+  if(!gl||!program)document.documentElement.classList.add('no-webgl');
+  function resizeWater(){const dpr=Math.min(devicePixelRatio||1,1.4);waterCanvas.width=Math.max(1,Math.floor(innerWidth*dpr));waterCanvas.height=Math.max(1,Math.floor(innerHeight*dpr));if(gl&&program)gl.viewport(0,0,waterCanvas.width,waterCanvas.height);}
+  resizeWater();addEventListener('resize',resizeWater,{passive:true});
+  function render(now){if(gl&&program){gl.useProgram(program);gl.uniform2f(uniforms.u_resolution,waterCanvas.width,waterCanvas.height);gl.uniform1f(uniforms.u_time,(now-clockStart)/1000);gl.uniform1f(uniforms.u_activity,activity);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}renderRAF=requestAnimationFrame(render);}renderRAF=requestAnimationFrame(render);
+
+  // Noise dissolve canvas. The edge carries a brief warm fringe before it clears.
+  const dctx=dissolve.getContext('2d',{alpha:true});let noiseMap=[],dw=0,dh=0;
+  function smoothNoise(x,y){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const h=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);};return (h(ix,iy)*(1-u)+h(ix+1,iy)*u)*(1-v)+(h(ix,iy+1)*(1-u)+h(ix+1,iy+1)*u)*v;}
+  function setupDissolve(){const dpr=Math.min(devicePixelRatio||1,1.2);dw=Math.max(180,Math.ceil(innerWidth*dpr/4));dh=Math.max(110,Math.ceil(innerHeight*dpr/4));dissolve.width=dw;dissolve.height=dh;noiseMap=new Float32Array(dw*dh);for(let y=0;y<dh;y++){for(let x=0;x<dw;x++){const n=smoothNoise(x*.065,y*.065)*.63+smoothNoise(x*.021+41,y*.021+19)*.37;noiseMap[y*dw+x]=Math.min(1,Math.max(0,n*.82+.09));}}}
+  setupDissolve();addEventListener('resize',setupDissolve,{passive:true});
+  function drawDissolve(progress){const image=dctx.createImageData(dw,dh),data=image.data;for(let i=0;i<noiseMap.length;i++){const value=noiseMap[i],k=i*4;if(value>progress){data[k]=4;data[k+1]=3;data[k+2]=13;data[k+3]=255;}else if(value>progress-.055){const a=Math.max(0,Math.min(1,(value-(progress-.055))/.055));data[k]=255;data[k+1]=91;data[k+2]=158;data[k+3]=Math.round(a*180);}}dctx.putImageData(image,0,0);}
+  function revealMenu(){menu.classList.add('visible');dissolve.style.display='block';drawDissolve(0);const start=performance.now(),duration=2550;function frame(now){const p=Math.min(1,(now-start)/duration);const eased=p*p*(3-2*p);drawDissolve(eased);if(p<1)dissolveRAF=requestAnimationFrame(frame);else{dissolve.style.display='none';dctx.clearRect(0,0,dw,dh);}}dissolveRAF=requestAnimationFrame(frame);}
+  function completeIntro(){if(introDone)return;introDone=true;clearTimeout(transitionTimer);intro.classList.add('fade-black');setTimeout(()=>{intro.style.display='none';},1300);}
+  function setIntroLight(level){
+    const v=Math.max(0,Math.min(1,level));
+    $('.light-cone').style.opacity=(.035+v*.63).toFixed(3);
+    $('.light-core').style.opacity=(.018+v*.49).toFixed(3);
+  }
+  function startSequence(){
+    if(introStarted||introDone)return;
+    introStarted=true;
+    intro.classList.add('lit');
+    activity=.035;
+    setIntroLight(activity);
+    setTimeout(()=>{
+      if(introDone)return;
+      intro.classList.add('rising');
+      const riseStart=performance.now(),riseDuration=4650;
+      function animateActivity(now){
+        if(introDone)return;
+        const p=Math.min(1,(now-riseStart)/riseDuration);
+        const eased=1-Math.pow(1-p,3);
+        activity=.035+.965*eased;
+        setIntroLight(activity);
+        if(p<1)requestAnimationFrame(animateActivity);
+      }
+      requestAnimationFrame(animateActivity);
+    },1050);
+    transitionTimer=setTimeout(()=>{
+      if(introDone)return;
+      intro.classList.add('fade-black');
+      setTimeout(()=>{intro.style.display='none';revealMenu();introDone=true;},1300);
+    },8250);
+  }
+  intro.addEventListener('click',startSequence);
+  intro.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!introStarted){e.preventDefault();startSequence();}});
+  addEventListener('keydown',e=>{if(!introDone&&introStarted&&e.key==='Escape'){clearTimeout(transitionTimer);introDone=true;intro.classList.add('fade-black');setTimeout(()=>{intro.style.display='none';revealMenu();},650);}});
+
+  // ===================================================================
+  // GALIFORNIA: lo que hay detrás de los botones. Cada llamada va al programa
+  // (GALIFORNIA.exe) en esta misma máquina, con la ficha que solo conoce esta
+  // ventana; él guarda los ajustes, arranca y cierra el juego y abre esta
+  // misma página como pausa cuando se pulsa Esc en la partida.
+  // ===================================================================
+  const TOKEN=new URLSearchParams(location.search).get('t')||'';
+  const MODE=location.hash==='#pausa'?'pausa':'menu';
+  const SKIP_INTRO=location.hash==='#menu'||MODE==='pausa';
+  let state={ajustes:{},defaults:{},actual:null,copias:[],juego:false};
+
+  function api(path,data){
+    const init={method:data?'POST':'GET',headers:{'X-Galifornia':TOKEN}};
+    if(data){init.headers['Content-Type']='application/x-www-form-urlencoded';init.body=new URLSearchParams(data).toString();}
+    return fetch(path,init).then(r=>r.json()).catch(()=>({ok:false,error:'No hay respuesta de GALIFORNIA.exe. ¿Se ha cerrado?'}));
+  }
+  let toastTimer=0;
+  function toast(text,error=false){const t=$('#toast');t.textContent=text;t.classList.toggle('error',!!error);t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),error?7000:3200);}
+  function refresh(){return api('/api/estado').then(r=>{if(r.ok){state=r;applyUi();renderSlots();renderSaveList();renderSettings(false);if(r.aviso)toast(r.aviso,true);}return r;});}
+
+  // --- Entrar directamente al menú (al volver de la partida) o a la pausa.
+  function showMenuNow(){
+    introDone=true;clearTimeout(transitionTimer);
+    intro.style.display='none';cancelAnimationFrame(renderRAF);
+    menu.classList.add('visible');
+  }
+  if(MODE==='pausa')document.documentElement.classList.add('mode-pausa');
+  if(SKIP_INTRO)showMenuNow();
+  // El agua deja de pintarse cuando el menú la tapa: la tarjeta es del juego.
+  const stopWaterWhenCovered=setInterval(()=>{if(introDone&&menu.classList.contains('visible')){setTimeout(()=>cancelAnimationFrame(renderRAF),3000);clearInterval(stopWaterWhenCovered);}},500);
+  // La intro arranca también con Intro, Espacio o el mando.
+  addEventListener('keydown',e=>{if(!introStarted&&!introDone&&(e.key==='Enter'||e.key===' ')){e.preventDefault();startSequence();}});
+
+  // --- Menú principal y menú de pausa: mismas piezas, otras opciones.
+  const MENU_OPTIONS=MODE==='pausa'?[
+    {name:'Continuar',act:resumeGame,note:'Vuelve a la costa donde la dejaste.'},
+    {name:'Guardar',page:'save',note:'Haz una copia de tu partida.'},
+    {name:'Cámara',act:togglePov,note:()=>value('pov')==='1'?'Primera persona: ACTIVADA. Pulsa para volver a tercera persona.':'Primera persona: desactivada. Pulsa para ponerla.'},
+    {name:'Configuración',page:'settings',note:'Imagen, mando y controles.'},
+    {name:'Salir',page:'quit',note:'Deja la partida por hoy.'},
+  ]:[
+    {name:'Continuar',page:'continue',note:'Tus últimos kilómetros te están esperando.'},
+    {name:'Nueva partida',page:'story',note:'Un lugar perfecto para empezar de cero. Otra vez.'},
+    {name:'Ajustes',page:'settings',note:'Ajusta imagen, mando y controles.'},
+    {name:'Salir',page:'exit',note:'La costa puede esperar.'},
+  ];
+  if(MODE==='pausa')$('#panelLabel').innerHTML='Pausa <span style="color:var(--pink)">/</span> La partida espera';
+  $('#menuNav').innerHTML=MENU_OPTIONS.map((o,i)=>`<button class="menu-option${i===0?' active':''}" data-i="${i}"><span class="number">${String(i+1).padStart(2,'0')}</span><span class="option-name">${o.name}</span><span class="arrow">↗</span></button>`).join('');
+  const options=$$('.menu-option'),note=$('#menuNote');
+  let activeIndex=0;
+  function setActive(i,focus=false){activeIndex=(i+options.length)%options.length;options.forEach((b,j)=>{b.classList.toggle('active',j===activeIndex);b.setAttribute('aria-current',j===activeIndex?'true':'false');});const n=MENU_OPTIONS[activeIndex].note;note.textContent=typeof n==='function'?n():n;if(focus)options[activeIndex].focus();}
+  options.forEach((b,i)=>{b.addEventListener('mouseenter',()=>setActive(i));b.addEventListener('focus',()=>setActive(i));b.addEventListener('click',()=>{const o=MENU_OPTIONS[i];if(o.act)o.act();else openScreen(o.page);});});
+  setActive(0);
+
+  function activeScreen(){return $('.subscreen.active');}
+  function focusables(scope){return [...scope.querySelectorAll('button:not([disabled]),input:not([disabled])')].filter(el=>el.offsetParent!==null&&!el.closest('[hidden]'));}
+  function openScreen(name){
+    const screen=$(`[data-screen="${name}"]`);if(!screen)return;
+    $$('.subscreen').forEach(s=>s.classList.remove('active'));screen.classList.add('active');
+    if(name==='continue'||name==='save'||name==='story')refresh();
+    setTimeout(()=>{const list=focusables(screen).filter(el=>!el.classList.contains('back-btn'));(list[0]||focusables(screen)[0])?.focus();},60);
+  }
+  function closeScreen(){const active=activeScreen();if(active)active.classList.remove('active');setTimeout(()=>options[activeIndex]?.focus(),40);}
+  $$('[data-back]').forEach(b=>b.addEventListener('click',closeScreen));
+  function goBack(){
+    const active=activeScreen();
+    if(active){if(['loading'].includes(active.dataset.screen))return;closeScreen();return;}
+    if(MODE==='pausa')resumeGame();
+  }
+
+  // --- Partida: nueva, continuar, cargar una copia.
+  function startGame(data,label){
+    openScreen('loading');
+    $('#loadLabel').textContent=label;
+    const steps=['Arrancando el motor','Cargando el mapa','Preparando los shaders','Ajustando la radio','Buscando aparcamiento'];
+    let n=0;const timer=setInterval(()=>{n=(n+1)%steps.length;$('#loadLabel').textContent=steps[n];},2600);
+    api('/api/jugar',data).then(r=>{if(!r.ok){clearInterval(timer);toast(r.error||'No se pudo arrancar el juego.',true);closeScreen();}});
+  }
+  $('#beginStory').addEventListener('click',()=>startGame({modo:'nueva'},'Preparando una partida nueva'));
+  let slotPick='actual';
+  function fmtDate(secs){if(!secs)return '';const d=new Date(secs*1000);return d.toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+  function ago(secs){if(!secs)return '';const s=Math.max(0,Date.now()/1000-secs);if(s<90)return 'hace un momento';if(s<3600)return `hace ${Math.round(s/60)} min`;if(s<86400)return `hace ${Math.round(s/3600)} h`;return `hace ${Math.round(s/86400)} días`;}
+  function kindOf(id){if(id.endsWith('-guardada'))return 'COPIA GUARDADA';if(id.endsWith('-antes-de-cargar'))return 'COPIA AUTOMÁTICA · ANTES DE CARGAR';if(id.endsWith('-antes-de-nueva-partida'))return 'COPIA AUTOMÁTICA · ANTES DE EMPEZAR DE NUEVO';return 'COPIA';}
+  function renderSlots(){
+    const box=$('#slots');if(!box)return;
+    const items=[];
+    if(state.actual)items.push({id:'actual',small:'PARTIDA ACTUAL · ÚLTIMO GUARDADO DEL JUEGO',strong:'Donde lo dejaste',when:state.actual});
+    (state.copias||[]).forEach(c=>items.push({id:c.id,small:kindOf(c.id),strong:'Copia del '+fmtDate(c.cuando),when:c.cuando}));
+    if(!items.length){box.innerHTML='<button class="slot" disabled><small>SIN PARTIDAS</small><strong>Todavía nada</strong><span>Empieza una partida nueva<br>y el juego guardará aquí.</span></button>';$('#loadSave').textContent='Nueva partida ↗';slotPick=null;return;}
+    if(!items.some(i=>i.id===slotPick))slotPick=items[0].id;
+    box.innerHTML=items.map(i=>`<button class="slot${i.id===slotPick?' selected':''}" data-slot="${i.id}"><small>${i.small}</small><strong>${i.strong}</strong><span class="slot-when">${fmtDate(i.when)}<br>${ago(i.when)}</span></button>`).join('');
+    $$('.slot',box).forEach(slot=>slot.addEventListener('click',()=>{$$('.slot',box).forEach(s=>s.classList.remove('selected'));slot.classList.add('selected');slotPick=slot.dataset.slot;}));
+    $('#loadSave').textContent='Cargar partida ↗';
+  }
+  $('#loadSave').addEventListener('click',()=>{
+    if(!slotPick){openScreen('story');return;}
+    if(slotPick==='actual')startGame({modo:'continuar'},'Volviendo a tu partida');
+    else startGame({modo:'cargar',id:slotPick},'Cargando la copia');
+  });
+
+  // --- Pausa: continuar, guardar, salir.
+  function togglePov(){
+    const on=value('pov')==='1'?'0':'1';
+    change('pov',on);
+    const n=MENU_OPTIONS[activeIndex].note;note.textContent=typeof n==='function'?n():n;
+    const t=$('[data-key="pov"]');if(t)t.checked=on==='1';
+    toast(on==='1'?'Primera persona activada: la cámara cambia en cuanto vuelvas a la partida.':'Primera persona desactivada: vuelve la cámara en tercera persona.');
+  }
+  function resumeGame(){api('/api/continuar',{}).then(r=>{if(!r.ok)toast(r.error||'No pude volver al juego.',true);});}
+  function renderSaveList(){
+    const box=$('#saveList');if(!box)return;
+    const copias=(state.copias||[]).slice(0,4);
+    box.innerHTML=copias.length?copias.map(c=>`<div><strong>${kindOf(c.id)}</strong><span>${fmtDate(c.cuando)}</span></div>`).join(''):'';
+  }
+  $('#saveNow').addEventListener('click',()=>{
+    const out=$('#saveResult');out.classList.remove('error');out.textContent='Guardando…';
+    api('/api/guardar',{}).then(r=>{if(r.ok){out.textContent='Copia guardada · la encontrarás en Continuar';refresh();}else{out.classList.add('error');out.textContent=r.error||'No se pudo guardar.';}});
+  });
+  function closing(title,copy){openScreen('loading');$('#loadTitle').innerHTML=title;$('#loadCopy').textContent=copy;$('#loadLabel').textContent='Cerrando';$('#loadHint').textContent='Un momento';}
+  $('#quitToMenu').addEventListener('click',()=>{closing('Hasta<br>la próxima.','Cerrando la partida y volviendo al menú principal…');api('/api/salir-partida',{});});
+  $('#quitToDesktop').addEventListener('click',()=>{closing('Hasta<br>pronto.','Cerrando la partida…');api('/api/salir',{});});
+  $('#quitApp').addEventListener('click',()=>{closing('Hasta<br>pronto.','La costa seguirá aquí cuando vuelvas.');api('/api/salir',{});});
+
+  // --- Ajustes: los del motor, por pestañas. Se guardan al cambiarlos.
+  const TABS=[['juego','Juego'],['graficos','Gráficos'],['mando','Mando'],['teclado','Teclado y ratón'],['interfaz','Interfaz']];
+  const SETTINGS=[
+    {tab:'juego',key:'pov',label:'Cámara en primera persona (POV)',type:'toggle',hint:'A pie. Se aplica al momento, también con la partida en marcha; en vehículos manda la cámara del juego.'},
+    {tab:'juego',key:'fps_vista',label:'Visor de FPS',type:'choice',options:[['0','Desactivado'],['1','FPS totales'],['2','Desglosados'],['3','FPS + avanzado']],hint:'Totales: la línea de FPS arriba. Desglosados: con el panel de tiempos. Avanzado: además, qué limita los FPS. Se aplica al momento.'},
+    {tab:'graficos',key:'dlss',label:'Escala de DLSS',type:'choice',options:[['quality','Calidad · 1706×960'],['balanced','Equilibrado · 1484×835'],['performance','Rendimiento · 1280×720'],['ultraperformance','Ultra rendimiento · 853×480'],['dlaa','DLAA · nativa 2560×1440']],hint:'A qué resolución pinta el juego antes de que DLSS la lleve a 2560×1440.'},
+    {tab:'graficos',key:'fg',label:'Frame Generation',type:'choice',options:[['0','Desactivada'],['2','2x'],['3','3x (MFG Unlocker)']],hint:'Fotogramas generados por cada uno pintado. Solo con la ventana del juego delante.'},
+    {tab:'graficos',key:'nitidez',label:'Nitidez de DLSS',type:'range',min:0,max:1,step:0.05,fmt:v=>Math.round(v*100)+'%'},
+    {tab:'graficos',key:'pasos',label:'Pasos en la tarjeta',type:'toggle',hint:'Copias y rellenos de cada envío hechos en la GPU: más FPS.'},
+    {tab:'graficos',key:'pantalla_completa',label:'Pantalla completa sin bordes',type:'toggle'},
+    {tab:'mando',key:'controles',label:'Tipo de control',type:'choice',options:[['auto','Automático'],['gamepad','Mando Xbox'],['dualsense','DualSense nativo'],['keyboard','Solo teclado']],hint:'Automático usa el mando que haya conectado y el teclado a la vez.'},
+    {tab:'mando',key:'playstation',label:'Mandos de PlayStation',type:'choice',options:[['auto','Si no hay mando Xbox'],['1','Siempre, junto a los Xbox'],['0','Nunca']]},
+    {tab:'mando',key:'zona_muerta',label:'Zona muerta de los sticks',type:'range',min:0,max:0.35,step:0.01,fmt:v=>Number(v)===0?'Del juego':Math.round(v*100)+'%',hint:'Súbela si la cámara o el personaje se mueven solos.'},
+    {tab:'mando',key:'vibracion',label:'Vibración',type:'toggle'},
+    {tab:'mando',key:'intercambiar_ab',label:'Intercambiar A y B',type:'toggle',hint:'Para quien viene de mandos donde aceptar es el botón de la derecha.'},
+    {tab:'mando',key:'un_mando',label:'Un solo mando para todo',type:'toggle',hint:'Recomendado: el juego ve siempre un mando, aunque lo conectes o desconectes.'},
+    {tab:'mando',key:'genericos',label:'Mandos genéricos USB',type:'toggle'},
+    {tab:'teclado',key:'raton_teclado',label:'Ratón y teclado nativos',type:'toggle',hint:'El ratón mueve la cámara como en un juego de PC.'},
+    {tab:'teclado',key:'sens_raton',label:'Sensibilidad del ratón',type:'range',min:0.02,max:0.2,step:0.005,fmt:v=>'×'+(v/0.06).toFixed(2)},
+    {tab:'teclado',key:'invertir_y',label:'Invertir eje vertical',type:'toggle'},
+    {tab:'teclado',key:'capturar_raton',label:'Capturar el ratón',type:'toggle',hint:'El puntero no sale de la ventana del juego.'},
+    {tab:'teclado',key:'autocentrado',label:'Autocentrar la cámara en vehículos',type:'toggle'},
+    {tab:'interfaz',key:'ui_escala',label:'Escala de los menús',type:'range',min:80,max:120,step:1,fmt:v=>Math.round(v)+'%'},
+    {tab:'interfaz',key:'ui_movimiento',label:'Reducir movimiento',type:'toggle'},
+    {tab:'interfaz',key:'ui_contraste',label:'Contraste reforzado',type:'toggle'},
+    {tab:'interfaz',key:'registro',label:'Registro de rendimiento',type:'toggle',hint:'Un log y un CSV por partida en la carpeta logs.'},
+  ];
+  let currentTab='juego';
+  if(MODE==='pausa'){$('#settingsIndex').textContent='03 / Configuración';$('#settingsTitle').textContent='Configuración';$('#settingsNote').innerHTML='Se guardan solos · cámara y visor de FPS al momento · <strong>el resto, la próxima vez que arranque el juego</strong>';}
+  $('#settingsTabs').innerHTML=TABS.map(([id,name])=>`<button class="settings-tab${id===currentTab?' active':''}" data-tab="${id}" role="tab">${name}</button>`).join('');
+  $$('.settings-tab').forEach(b=>b.addEventListener('click',()=>{currentTab=b.dataset.tab;$$('.settings-tab').forEach(t=>t.classList.toggle('active',t===b));renderSettings(true);}));
+  function switchTab(d){const i=TABS.findIndex(t=>t[0]===currentTab);const next=TABS[(i+d+TABS.length)%TABS.length][0];$(`.settings-tab[data-tab="${next}"]`).click();}
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function value(key){return state.ajustes[key]!==undefined?state.ajustes[key]:state.defaults[key];}
+  function renderSettings(keepFocus){
+    const grid=$('#settingsGrid'),toggles=$('#settingsToggles');if(!grid)return;
+    const focusedKey=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.key:null;
+    const list=SETTINGS.filter(s=>s.tab===currentTab);
+    grid.innerHTML=list.filter(s=>s.type!=='toggle').map(s=>{
+      const v=value(s.key);const hint=s.hint?`<small class="settings-hint">${esc(s.hint)}</small>`:'';
+      if(s.type==='range')return `<div class="setting"><div class="setting-head"><label for="set-${s.key}">${esc(s.label)}</label><output id="out-${s.key}">${esc(s.fmt(Number(v)))}</output></div><input id="set-${s.key}" data-key="${s.key}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${esc(v)}">${hint}</div>`;
+      const label=(s.options.find(o=>o[0]===v)||s.options[0])[1];
+      return `<div class="setting"><div class="setting-head"><label>${esc(s.label)}</label></div><button class="chooser" data-key="${s.key}" type="button"><span>${esc(label)}</span></button>${hint}</div>`;
+    }).join('');
+    toggles.innerHTML=list.filter(s=>s.type==='toggle').map(s=>`<div class="toggle-row"><label for="set-${s.key}">${esc(s.label)}${s.hint?`<small class="settings-hint">${esc(s.hint)}</small>`:''}</label><input class="toggle" id="set-${s.key}" data-key="${s.key}" type="checkbox"${value(s.key)==='1'?' checked':''}></div>`).join('');
+    $$('input[type=range]',grid).forEach(input=>{const s=SETTINGS.find(x=>x.key===input.dataset.key);input.addEventListener('input',()=>{$('#out-'+s.key).textContent=s.fmt(Number(input.value));change(s.key,input.value);});});
+    $$('.chooser',grid).forEach(b=>b.addEventListener('click',()=>cycle(b,1)));
+    $$('.toggle',toggles).forEach(t=>t.addEventListener('change',()=>change(t.dataset.key,t.checked?'1':'0')));
+    if(keepFocus&&focusedKey){$(`[data-key="${focusedKey}"]`)?.focus();}
+  }
+  function cycle(button,d){
+    const s=SETTINGS.find(x=>x.key===button.dataset.key);
+    const i=Math.max(0,s.options.findIndex(o=>o[0]===value(s.key)));
+    const next=s.options[(i+d+s.options.length)%s.options.length];
+    button.querySelector('span').textContent=next[1];change(s.key,next[0]);
+  }
+  let saveTimer=0,pending={};
+  function change(key,v){
+    state.ajustes[key]=String(v);pending[key]=String(v);applyUi();
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>{const data=pending;pending={};api('/api/ajustes',data).then(r=>{if(!r.ok)toast(r.error||'No se pudieron guardar los ajustes.',true);});},250);
+  }
+  $('#resetSettings').addEventListener('click',()=>{api('/api/ajustes/restaurar',{}).then(r=>{if(r.ok){state.ajustes=r.ajustes;renderSettings(false);applyUi();toast('Valores restaurados');}else toast(r.error||'No se pudo restaurar.',true);});});
+  function applyUi(){
+    const scale=Number(value('ui_escala')||100)/100;
+    const panel=$('.menu-panel');panel.style.transform=scale===1?'':'scale('+scale+')';panel.style.transformOrigin='left center';
+    document.documentElement.classList.toggle('reduce-motion',value('ui_movimiento')==='1');
+    document.documentElement.style.setProperty('--muted',value('ui_contraste')==='1'?'rgba(255,255,255,.86)':'rgba(255,239,235,.58)');
+    $('#storyWarn').hidden=!state.actual;
+  }
+
+  // --- Teclado: flechas y Esc en todas las pantallas.
+  function moveFocus(d){
+    const screen=activeScreen();
+    if(!screen){setActive(activeIndex+d,true);return;}
+    const list=focusables(screen);if(!list.length)return;
+    const i=list.indexOf(document.activeElement);
+    list[i<0?0:(i+d+list.length)%list.length].focus();
+  }
+  function adjust(d){
+    const el=document.activeElement;if(!el)return false;
+    if(el.classList.contains('chooser')){cycle(el,d);return true;}
+    if(el.type==='range'){const step=Number(el.step)||1;el.value=String(Math.min(Number(el.max),Math.max(Number(el.min),Number(el.value)+d*step)));el.dispatchEvent(new Event('input',{bubbles:true}));return true;}
+    if(el.type==='checkbox'){const want=d>0;if(el.checked!==want){el.checked=want;el.dispatchEvent(new Event('change',{bubbles:true}));}return true;}
+    return false;
+  }
+  addEventListener('keydown',e=>{
+    if(!introDone)return;
+    if(e.key==='Escape'){e.preventDefault();goBack();return;}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();moveFocus(e.key==='ArrowDown'?1:-1);return;}
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      const d=e.key==='ArrowRight'?1:-1;
+      if(document.activeElement&&document.activeElement.type==='range')return; // el control lo hace solo
+      if(adjust(d)){e.preventDefault();return;}
+      if(activeScreen()){e.preventDefault();moveFocus(d);}
+      return;
+    }
+    if(e.key==='Enter'&&document.activeElement&&document.activeElement.classList.contains('menu-option')){e.preventDefault();document.activeElement.click();}
+  });
+
+  // --- Mando (Gamepad API): A elige, B vuelve, cruceta o stick para moverse,
+  // izquierda/derecha cambian valores, LB/RB cambian de pestaña, Menú vuelve
+  // al juego desde la pausa.
+  const held={};let repeatAt={};
+  function pressed(gp,i){return !!(gp.buttons[i]&&gp.buttons[i].pressed);}
+  function pollPads(now){
+    const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
+    const want={};
+    for(const gp of pads){
+      const ax=gp.axes||[];
+      want.up=want.up||pressed(gp,12)||ax[1]<-0.6;want.down=want.down||pressed(gp,13)||ax[1]>0.6;
+      want.left=want.left||pressed(gp,14)||ax[0]<-0.6;want.right=want.right||pressed(gp,15)||ax[0]>0.6;
+      want.a=want.a||pressed(gp,0);want.b=want.b||pressed(gp,1);
+      want.lb=want.lb||pressed(gp,4);want.rb=want.rb||pressed(gp,5);want.start=want.start||pressed(gp,9);
+    }
+    for(const k of Object.keys(want)){
+      const on=!!want[k],was=!!held[k];held[k]=on;
+      if(!on){repeatAt[k]=0;continue;}
+      const fire=!was||(['up','down','left','right'].includes(k)&&now>=repeatAt[k]);
+      if(!fire)continue;
+      repeatAt[k]=now+(was?110:380);
+      onPad(k);
+    }
+    requestAnimationFrame(pollPads);
+  }
+  function onPad(k){
+    if(!introDone){if((k==='a'||k==='start')&&!introStarted)startSequence();else if(k==='b'&&introStarted)dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return;}
+    const screen=activeScreen();
+    if(k==='up'||k==='down'){moveFocus(k==='down'?1:-1);return;}
+    if(k==='left'||k==='right'){const d=k==='right'?1:-1;if(!adjust(d)&&screen)moveFocus(d);return;}
+    if(k==='a'){const el=document.activeElement;if(!el||el===document.body){if(screen)moveFocus(1);else options[activeIndex]?.click();}else if(el.type==='checkbox'){el.checked=!el.checked;el.dispatchEvent(new Event('change',{bubbles:true}));}else if(typeof el.click==='function')el.click();return;}
+    if(k==='b'){goBack();return;}
+    if((k==='lb'||k==='rb')&&screen&&screen.dataset.screen==='settings'){switchTab(k==='rb'?1:-1);return;}
+    if(k==='start'&&MODE==='pausa'&&!screen){resumeGame();}
+  }
+  requestAnimationFrame(pollPads);
+
+  refresh().then(()=>{renderSettings(false);if(SKIP_INTRO)setTimeout(()=>options[0]?.focus(),80);});
+})();
+</script>
+</body>
+</html>

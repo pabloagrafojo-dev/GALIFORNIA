@@ -1,0 +1,49 @@
+DECLARACIÓN DE CUMPLIMIENTO NORMATIVO
+
+[NOMBRE DE LA APLICACIÓN]
+
+Desarrollador: [Nombre o razón social]
+Fecha: [Fecha de publicación]
+Ámbito de aplicación: España y Unión Europea
+
+1. DECLARACIÓN DE CUMPLIMIENTO
+
+El desarrollador de [NOMBRE DE LA APLICACIÓN] declara su compromiso con el cumplimiento de la legislación vigente en materia de propiedad intelectual, derechos de autor, protección de programas informáticos y demás normativa aplicable en España y la Unión Europea.
+
+La aplicación ha sido concebida como un software independiente destinado a proporcionar funcionalidades de compatibilidad y ejecución de videojuegos en ordenadores personales.
+
+2. TRATAMIENTO DE ARCHIVOS Y CONTENIDOS
+
+La aplicación procesa exclusivamente los archivos que el usuario proporciona voluntariamente desde su propio dispositivo.
+
+El programa no proporciona, aloja, comercializa ni distribuye videojuegos de terceros, ni constituye un servicio de descarga o intercambio de contenidos protegidos.
+
+La obtención y procedencia de los archivos utilizados son responsabilidad de cada usuario, que deberá disponer de los derechos y autorizaciones necesarios para su utilización.
+
+3. RESPETO A LOS DERECHOS DE TERCEROS
+
+El desarrollador reconoce y respeta los derechos de propiedad intelectual e industrial correspondientes a sus respectivos titulares.
+
+La aplicación constituye un proyecto independiente y no implica afiliación, asociación, patrocinio ni respaldo comercial por parte de fabricantes de consolas, desarrolladores de videojuegos o titulares de derechos de terceros.
+
+Las marcas y denominaciones comerciales mencionadas se utilizan exclusivamente con fines identificativos y descriptivos.
+
+4. COMPROMISO DE CUMPLIMIENTO
+
+El desarrollador se compromete a mantener el funcionamiento y distribución de la aplicación conforme a la legislación aplicable, respetando los derechos de terceros y revisando sus funcionalidades cuando resulte necesario para garantizar dicho cumplimiento.
+
+Asimismo, se compromete a atender las comunicaciones fundamentadas relativas a posibles vulneraciones de derechos y a adoptar las medidas que legalmente correspondan.
+
+5. DECLARACIÓN FINAL
+
+El desarrollador manifiesta que la aplicación se desarrolla y distribuye como un producto de software independiente, bajo los principios de legalidad, respeto a la propiedad intelectual y responsabilidad en el tratamiento de contenidos proporcionados por sus usuarios.
+
+La presente declaración constituye una manifestación institucional de cumplimiento normativo y responsabilidad del desarrollador.
+
+
+[Localidad], [Fecha]
+
+
+[Nombre del desarrollador o representante legal]
+
+[Firma, cuando corresponda]

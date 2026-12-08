@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoría completa · GALIFORNIA · 2026-12-06</title>
+<style>
+  :root{
+    --bg:#f7f5f2; --paper:#ffffff; --ink:#1d1b1a; --muted:#5f5a56;
+    --line:#e5dfd8; --soft:#f1ece6;
+    --p0:#b3261e; --p0bg:#fdecea;
+    --p1:#a15c00; --p1bg:#fff4e0;
+    --p2:#3b5bdb; --p2bg:#e8edfb;
+    --ok:#1b6e3a; --okbg:#e5f4ea;
+    --code:#f3efe9;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    line-height:1.55; font-size:15px;
+  }
+  main{max-width:1180px; margin:0 auto; padding:34px 26px 70px}
+  header{background:linear-gradient(135deg,#1b1730,#3c2547 55%,#7a3550); color:#fff; border-radius:16px; padding:30px 32px; margin-bottom:26px}
+  header h1{margin:0 0 6px; font-size:30px; letter-spacing:-.02em}
+  header .sub{margin:0; color:#f3d9e3; font-size:16px}
+  header .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .chip{display:inline-block; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.14); color:#fff; font-size:12px; border:1px solid rgba(255,255,255,.22)}
+  h2{font-size:23px; margin:38px 0 10px; padding-bottom:8px; border-bottom:2px solid var(--line)}
+  h3{font-size:18px; margin:26px 0 8px}
+  h4{font-size:15px; margin:18px 0 6px}
+  p{margin:9px 0}
+  small,.small{font-size:12.5px; color:var(--muted)}
+  code{background:var(--code); padding:1px 5px; border-radius:4px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12.5px}
+  pre{background:#1c1a24; color:#f4eef7; padding:16px 18px; border-radius:10px; overflow-x:auto; font-size:12.5px; line-height:1.5}
+  pre code{background:none; padding:0; color:inherit; font-size:inherit}
+  a{color:#6b3aa0; text-decoration:none}
+  a:hover{text-decoration:underline}
+  table{width:100%; border-collapse:collapse; margin:12px 0 18px; background:var(--paper); border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:13px}
+  th,td{padding:8px 9px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left}
+  th{background:var(--soft); font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:#4a443f}
+  tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:#fbf9f6}
+  td code{white-space:nowrap}
+  .badge{display:inline-block; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700; letter-spacing:.04em; white-space:nowrap}
+  .p0{background:var(--p0bg); color:var(--p0); border:1px solid #f3c5c1}
+  .p1{background:var(--p1bg); color:var(--p1); border:1px solid #f1d6a8}
+  .p2{background:var(--p2bg); color:var(--p2); border:1px solid #c9d4f5}
+  .ok{background:var(--okbg); color:var(--ok); border:1px solid #bfe3cb}
+  .box{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0}
+  .box.p0{border-left:5px solid var(--p0)}
+  .box.p1{border-left:5px solid var(--p1)}
+  .box.p2{border-left:5px solid var(--p2)}
+  .box.ok{border-left:5px solid var(--ok)}
+  .box h4{margin-top:0}
+  .toc{columns:2; column-gap:34px}
+  .toc a{display:block; padding:3px 0; font-size:13.5px}
+  .lead{font-size:16px; color:#3a3531}
+  .kpi{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:16px 0}
+  .kpi div{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:14px}
+  .kpi b{display:block; font-size:24px; line-height:1.2}
+  .kpi span{font-size:12.5px; color:var(--muted)}
+  .note{background:#fffdf5; border:1px solid #f0e4bb; border-radius:10px; padding:12px 14px; margin:14px 0; font-size:13.5px}
+  .warn{background:var(--p0bg); border:1px solid #f3c5c1; border-radius:10px; padding:12px 14px; margin:14px 0; font-size:13.5px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  .nowrap{white-space:nowrap}
+  footer{margin-top:44px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:12.5px}
+  @media (max-width:760px){ .toc{columns:1} main{padding:20px 14px 50px} header{padding:22px} table{font-size:12px} }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Auditoría completa de GALIFORNIA</h1>
+  <p class="sub">Código, contratos de ajustes, CI y compilación · revisión del 6 de diciembre de 2026</p>
+  <div class="meta">
+    <span class="chip">Árbol de trabajo (6 archivos modificados)</span>
+    <span class="chip">69 ajustes · 7 pestañas</span>
+    <span class="chip">24 tests del lanzador</span>
+    <span class="chip">3 hallazgos P0</span>
+    <span class="chip">Nombre: Galifornia</span>
+  </div>
+</header>
+
+<p class="lead"><strong>Veredicto corto:</strong> la app está viva, arranca y la base segura está bien construida y bien probada. El problema principal no es que falte código: es que <strong>la pantalla de ajustes no siempre muestra lo que el motor recibe</strong>. Los presets pisan ajustes individuales sin avisar, y «Personalizado» no basta para que manden tus valores. Eso explica la sensación de que «he tocado algo y no ha cambiado lo que esperaba».</p>
+
+<div class="kpi">
+  <div><b>69</b><span>ajustes declarados (47 en <code>DEFAULTS</code> + 22 en <code>MOTOR</code>)</span></div>
+  <div><b>7</b><span>pestañas: Juego, Imagen, Luz y efectos, Mando, Teclado y ratón, Interfaz, Avanzado</span></div>
+  <div><b>13</b><span>textos «California» sustituidos por «Galifornia»</span></div>
+  <div><b>5</b><span>usos de <code>GALIFORNIA.AICalifornia</code> conservados a propósito (ABI)</span></div>
+</div>
+
+<h2 id="indice">Índice</h2>
+<div class="toc">
+  <a href="#cambios">1. Qué se ha hecho en esta pasada</a>
+  <a href="#resumen">2. Resumen ejecutivo</a>
+  <a href="#alcance">3. Alcance y método</a>
+  <a href="#flujo">4. Arquitectura y flujo de datos</a>
+  <a href="#precedencia">5. Precedencia de ajustes</a>
+  <a href="#inventario">6. Inventario completo (69 ajustes)</a>
+  <a href="#contratos">7. Contratos: pantalla vs. motor (P0)</a>
+  <a href="#p1">8. Hallazgos P1</a>
+  <a href="#p2">9. Hallazgos P2</a>
+  <a href="#plan">10. Plan de corrección priorizado</a>
+  <a href="#verificar">11. Checklist de verificación</a>
+  <a href="#evidencias">12. Índice de evidencias</a>
+  <a href="#limites">13. Límites de esta auditoría</a>
+</div>
+
+<h2 id="cambios">1. Qué se ha hecho en esta pasada</h2>
+
+<h3>1.1 Renombrado California → Galifornia</h3>
+<p>Se sustituyó el texto en los archivos de código, menús y ajustes. No se tocaron binarios, cachés ni logs. Resultado: <strong>13 sustituciones en 6 archivos</strong>.</p>
+<table>
+  <thead><tr><th>Archivo</th><th>Sustituciones</th><th>Ejemplo</th></tr></thead>
+  <tbody>
+    <tr><td><code>galifornia-ajustes.txt</code></td><td>1</td><td>Cabecera del archivo de ajustes</td></tr>
+    <tr><td><code>exo/ui/index.html</code></td><td>6</td><td>Título, barra superior, pie, comentario CSS, historia y panel de carga</td></tr>
+    <tr><td><code>exo/src/frontend.rs</code></td><td>2</td><td>Comentario de módulo y cabecera (módulo muerto, ver P1)</td></tr>
+    <tr><td><code>exo/src/main.rs</code></td><td>2</td><td>Ayuda y comentario de entrada</td></tr>
+    <tr><td><code>exo/src/ui/escena.rs</code></td><td>1</td><td>Comentario del paisaje</td></tr>
+    <tr><td><code>engine/crates/vaca-gpu/src/host/estilo.rs</code></td><td>1</td><td>Comentario del estilo de los paneles</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>Por qué quedan 5 «California»:</strong> no son textos, son el nombre de clase Win32 <code>GALIFORNIA.AICalifornia</code>. El lanzador crea la ventana con ese nombre (<code>exo/src/ui/mod.rs:198, 256, 263</code>) y el motor la busca para saber si los menús están delante (<code>engine/crates/vaca-gpu/src/host/menu.rs:853</code> y <code>engine/crates/vaca-hle/src/modules/gameinput.rs:4468</code>). Si se cambia solo un lado, se rompe la detección de ventana. Para renombrarlo hay que cambiar los dos lados y <strong>recompilar el motor</strong>; el <code>runtime/neon-engine.exe</code> actual está compilado el 5-dic y espera ese nombre. Dime si quieres que lo haga en ambos lados.
+</div>
+
+<h3>1.2 Estado del árbol</h3>
+<p>La revisión se hizo sobre <code>HEAD</code> (<code>f94f6a8</code>, «Añadir preflight de driver/caché y preset Rendimiento») más el renombrado, que sigue <strong>sin commitear</strong>. El preset <strong>Rendimiento</strong> (DLSS Balanced) y el aviso de caché de pipelines ya están dentro de ese commit, no son cambios pendientes. Los <strong>6 archivos modificados</strong> respecto a <code>HEAD</code> son exactamente los del renombrado:</p>
+<p class="small mono">engine/crates/vaca-gpu/src/host/estilo.rs · exo/src/frontend.rs · exo/src/main.rs · exo/src/ui/escena.rs · exo/ui/index.html · galifornia-ajustes.txt</p>
+
+<h2 id="resumen">2. Resumen ejecutivo</h2>
+
+<div class="box ok">
+  <h4><span class="badge ok">BIEN</span> Lo que está sólido</h4>
+  <ul>
+    <li>Los <strong>69 ajustes</strong> existen de verdad: 47 en <code>DEFAULTS</code> y 22 en <code>MOTOR</code> (<code>exo/src/ajustes.rs:81-134</code> y <code>:29-69</code>). No hay claves inventadas.</li>
+    <li>El test <code>every_setting_is_a_setting_of_the_file</code> comprueba que cada ajuste de la pantalla existe en el archivo, que cada valor de un desplegable pasa <code>allowed()</code> y que todo ajuste del archivo tiene sitio en la pantalla (<code>exo/src/ui/pantallas.rs:1324-1348</code>).</li>
+    <li>La base segura está fijada por tests: <code>VACA_DYNAMIC_SLOTS=393216</code>, sin RT, sin stand-in, sin filtro verde y sin repintado (<code>exo/src/ajustes.rs:626-646</code>). El preset Rendimiento también tiene su test (<code>:649-662</code>).</li>
+    <li><code>limpiar_heredados()</code> impide que un BAT o una shell vieja meta RT, copia asíncrona o 262.144 slots en la partida (<code>exo/src/main.rs:565-607</code>).</li>
+    <li><code>cargo test --locked</code> en <code>exo</code>: <strong>24 tests, todos en verde</strong>.</li>
+  </ul>
+</div>
+
+<div class="box p0">
+  <h4><span class="badge p0">P0</span> Lo que hay que arreglar antes de tocar nada más</h4>
+  <ol>
+    <li><strong>La pantalla enseña <code>efectivo()</code>, el motor recibe <code>chosen()</code> y los presets.</strong> Con <code>preset=mejor</code>, si pones DLSS Equilibrado la pantalla lo dice, pero el motor juega Quality. Lo mismo con FG 3x (el motor recibe 2x), el repintado (el motor no repinta), los reflejos y el filtro verde. Evidencia: <code>pantallas.rs:1054</code> frente a <code>ajustes.rs:284-315</code> y <code>:480-532</code>.</li>
+    <li><strong>«Personalizado» no es personalizado.</strong> <code>personalize()</code> solo pone <code>modo=personal</code>; nunca pone <code>preset=personal</code> (<code>ui/mod.rs:1019-1028</code>). El README dice «Personal = los ajustes individuales» (<code>README.md:53</code>), pero con <code>preset=mejor</code> siguen mandando el preset. Para que manden los ajustes individuales que ambos tocan hacen falta <strong>las dos cosas</strong>: <code>modo=personal</code> y <code>preset=personal</code>.</li>
+    <li><strong>Las tres entradas de línea de comandos ignoran <code>galifornia-ajustes.txt</code>.</strong> <code>--consola</code>, <code>--fg3</code> y <code>--ajustes</code> llaman a <code>prepare(root, chosen, &amp;[])</code> (<code>main.rs:271-280</code>); solo el menú pasa <code>ajustes.engine()</code> (<code>juego.rs:84-90</code>). El mismo ejecutable juega distinto según cómo se abra, y <code>--ajustes</code> es especialmente engañoso porque parece el menú de ajustes.</li>
+  </ol>
+</div>
+
+<table>
+  <thead><tr><th>Severidad</th><th>Cuántos</th><th>Qué significa</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge p0">P0</span></td><td>3</td><td>Contrato roto: el usuario elige una cosa y el motor hace otra. Arreglar primero.</td></tr>
+    <tr><td><span class="badge p1">P1</span></td><td>5</td><td>Mantenimiento, CI y reproducibilidad: código muerto, CI que no corre, docs que mienten, builds sin icono.</td></tr>
+    <tr><td><span class="badge p2">P2</span></td><td>5</td><td>Pulido: textos, rangos, heurísticas y deuda conocida.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="alcance">3. Alcance y método</h2>
+
+<h3>3.1 Qué se revisó</h3>
+<table>
+  <thead><tr><th>Zona</th><th>Qué se miró</th><th>Tamaño</th></tr></thead>
+  <tbody>
+    <tr><td>Lanzador (<code>exo</code>)</td><td>Todo el código: menús nativos, ajustes, equipo, juego, partidas, Win32, preflight</td><td>13 archivos <code>.rs</code>, 8.002 líneas</td></tr>
+    <tr><td>Motor (<code>engine</code>)</td><td>Solo la cadena de ajustes y lo que consumen: <code>run</code>, <code>play</code>, menú F1, adaptador, pipeline library, DLSS/Streamline, descriptor slots</td><td>364 archivos <code>.rs</code>, 412.720 líneas (no se revisó todo línea a línea)</td></tr>
+    <tr><td>CI</td><td><code>.github/workflows/windows.yml</code> y <code>engine/.github/workflows/ci.yml</code></td><td>2 workflows</td></tr>
+    <tr><td>Contratos</td><td><code>ajustes.rs</code> ↔ <code>pantallas.rs</code> ↔ <code>main.rs</code>/<code>juego.rs</code> ↔ variables <code>VACA_*</code> del motor</td><td>69 ajustes, 73+ variables</td></tr>
+    <tr><td>Documentación</td><td><code>README.md</code>, <code>INSTRUCCIONES.md</code>, <code>docs/COMPILAR.md</code>, <code>engine/AGENTS.md</code></td><td>—</td></tr>
+  </tbody>
+</table>
+
+<h3>3.2 Qué se ejecutó</h3>
+<pre><code>cd exo
+cargo test --locked
+# 24 tests, 0 fallos
+
+cargo clippy --all-targets --locked -- -D warnings
+# Falla en exo/build.rs:99 (manual_is_multiple_of)
+
+cd ..
+git grep -n "California"          # 5 restantes, todas ABI
+git check-ignore -v exo/ui/galifornia-icono.o
+git -C engine rev-parse --show-toplevel   # devuelve la raíz, no engine/</code></pre>
+<p class="small">No se ejecutó la suite del motor (1.233 tests) ni se recompiló el motor en esta pasada. Tampoco se jugó. Las conclusiones de comportamiento se basan en el código y en los documentos del repo; se indican como tales.</p>
+
+<h2 id="flujo">4. Arquitectura y flujo de datos</h2>
+
+<pre><code>GALIFORNIA.exe (menús nativos, Direct2D)
+│
+├─ Lee  galifornia-ajustes.txt        Ajustes::load      ui/mod.rs:457-459
+├─ Escribe galifornia-vivo.txt        Ajustes::save/live ajustes.rs:222-244
+│
+└─ Al pulsar Jugar / Continuar:
+     Ajustes::chosen()  ──┐
+     Ajustes::engine()  ──┼──► prepare()  main.rs:285-557
+     Chosen (flags)     ──┘        │
+                                   ├─ escribe logs\galifornia-*.log con lo aplicado
+                                   ├─ construye env VACA_* + argumentos
+                                   └─► runtime\neon-engine.exe run &lt;juego&gt; --console ... --execute
+
+Entradas de línea de comandos:
+     GALIFORNIA.exe --consola | --fg3 | --ajustes
+       └─ Chosen::default() + flags ──► prepare(root, chosen, &amp;[])   main.rs:271-280
+            └─ NO lee galifornia-ajustes.txt</code></pre>
+
+<p>El motor arranca con <code>run</code> (<code>main.rs:536</code>). Eso importa porque <code>vaca play</code> y el menú F1 sí leen <code>%LOCALAPPDATA%\vaca\vaca-settings.txt</code> (<code>play.rs:400</code> y <code>play.rs:1427</code>; <code>menu.rs:615-623</code>), pero <code>run</code> no: el menú F1 se construye solo con el entorno (<code>menu.rs:1095-1113</code>). Por eso GALIFORNIA pasa todo por variables de entorno y por eso el archivo que escribe <code>write_settings()</code> no es la fuente de verdad de la partida (ver P1-4).</p>
+
+<h2 id="precedencia">5. Precedencia de ajustes</h2>
+
+<p>El orden real, de más fuerte a más débil, es este:</p>
+
+<table>
+  <thead><tr><th>#</th><th>Capa</th><th>Qué manda</th><th>Evidencia</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Entorno del proceso padre</td><td>Una <code>VACA_*</code> ya definida gana a lo que pondría el lanzador (salvo las protegidas por <code>limpiar_heredados</code>).</td><td><code>main.rs:511-524</code></td></tr>
+    <tr><td>2</td><td><code>extra</code> de los menús</td><td><code>Ajustes::engine()</code> se aplica sobre la base de <code>prepare()</code>; para las variables protegidas, gana incluso al entorno.</td><td><code>main.rs:501-506</code>, <code>:565-607</code></td></tr>
+    <tr><td>3</td><td><code>preset</code> (si ≠ <code>personal</code>)</td><td>Pisa <code>chosen()</code> (DLSS, FG) y varias variables de <code>engine()</code> (repintado, slots, RT, stand-in, filtro verde).</td><td><code>ajustes.rs:284-315</code>, <code>:480-532</code></td></tr>
+    <tr><td>4</td><td><code>modo</code> (si ≠ <code>personal</code>)</td><td><code>efectivo()</code> pisa 5 claves: <code>dlss</code>, <code>fg</code>, <code>nitidez</code>, <code>modelo_dlss</code>, <code>texturas_repintadas</code>.</td><td><code>ajustes.rs:261-277</code>, <code>:545-563</code></td></tr>
+    <tr><td>5</td><td>Valor crudo del archivo</td><td>Lo que hay escrito en <code>galifornia-ajustes.txt</code>.</td><td><code>ajustes.rs:189-207</code></td></tr>
+    <tr><td>6</td><td>Defecto</td><td><code>DEFAULTS</code> + <code>MOTOR</code>.</td><td><code>ajustes.rs:81-134</code>, <code>:29-69</code></td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <strong>La frase que hay que interiorizar:</strong> para que manden los ajustes individuales que tocan el preset o el modo, hacen falta <strong><code>preset=personal</code> y <code>modo=personal</code></strong>. La pantalla solo pone el segundo. Si el preset no es personal, el preset gana. Si el modo no es personal, el modo gana. Si ambos son personales, manda el archivo.
+</div>
+
+<h2 id="inventario">6. Inventario completo (69 ajustes)</h2>
+
+<p>Las 7 pestañas y sus recuentos: <strong>Juego 4</strong> · <strong>Imagen 12</strong> · <strong>Luz y efectos 11</strong> · <strong>Mando 7</strong> · <strong>Teclado y ratón 6</strong> · <strong>Interfaz 4</strong> · <strong>Avanzado 25</strong>. Total: <strong>69</strong>.</p>
+<p class="small">Convenciones: <code>""</code> significa «dejar la variable sin definir» (el motor usa su defecto). «—» significa que el ajuste solo vive en los menús. Los 22 ajustes <code>m_*</code> se emiten siempre al motor (<code>ajustes.rs:477-479</code>), aunque no se hayan tocado.</p>
+
+<h3>6.1 Juego (4)</h3>
+<table>
+  <thead><tr><th>#</th><th>Ajuste</th><th>Defecto</th><th>Control</th><th>Variable / consumo</th><th>Efecto</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><code>pov</code></td><td><code>0</code></td><td>Toggle</td><td><code>galifornia-vivo.txt</code> (<code>pov=</code>)</td><td>Cámara en primera persona (en estudio). Cambia en marcha.</td></tr>
+    <tr><td>2</td><td><code>fps_vista</code></td><td><code>1</code></td><td>Elección 0 / 1 / 2 / 3</td><td>vivo (<code>fps=</code>) + <code>VACA_FPS_LINE</code>, <code>VACA_PANEL</code>, <code>VACA_ADVISOR</code></td><td>Visor: nada, línea de FPS, panel desglosado o asesor avanzado.</td></tr>
+    <tr><td>3</td><td><code>boton_camara</code></td><td><code>auto</code></td><td>auto / view / rs / ls / down / up / left / right / y / x / rb / lb</td><td><code>VACA_GALIFORNIA_POV_BUTTON</code></td><td>Botón que GALIFORNIA pulsa o busca para cambiar de cámara.</td></tr>
+    <tr><td>4</td><td><code>camara_primera</code></td><td><code>4</code></td><td>4 / 1 / 2 / 3</td><td><code>VACA_GALIFORNIA_POV_SLOT</code></td><td>Dónde entra la primera persona: después de la 3 o en lugar de 1/2/3.</td></tr>
+  </tbody>
+</table>
+
+<h3>6.2 Imagen (12)</h3>
+<table>
+  <thead><tr><th>#</th><th>Ajuste</th><th>Defecto</th><th>Control</th><th>Variable / consumo</th><th>Efecto</th></tr></thead>
+  <tbody>
+    <tr><td>5</td><td><code>preset</code></td><td><code>mejor</code></td><td>mejor / normal / rendimiento / reflejos / cache / rt / personal</td><td>Decide <code>chosen()</code> y el bloque de preset de <code>engine()</code></td><td>Base segura: Quality/Balanced, FG2, envío separado, 393.216 slots, sin RT/stand-in/verde/repintado. <code>reflejos</code>, <code>cache</code> y <code>rt</code> añaden lo suyo.</td></tr>
+    <tr><td>6</td><td><code>modo</code></td><td><code>auto</code></td><td>auto / fps / equilibrado / calidad / personal</td><td>Pisa 5 claves vía <code>efectivo()</code></td><td>Automático elige por equipo (RTX 40+ y 16 hilos → Equilibrado; si no, FPS). No toca el preset.</td></tr>
+    <tr><td>7</td><td><code>dlss</code></td><td><code>dlaa</code></td><td>quality / balanced / performance / ultraperformance / dlaa / off</td><td><code>VACA_DLSS_MODE</code>; <code>VACA_DLSS=0</code> si off</td><td>Resolución interna. Los presets no personales fuerzan Quality (o Balanced en Rendimiento).</td></tr>
+    <tr><td>8</td><td><code>fg</code></td><td><code>2</code></td><td>0 / 2 / 3</td><td><code>VACA_FRAMEGEN</code>, <code>VACA_FRAMEGEN_X</code></td><td>Frame Generation. Los presets fuerzan 2x; RT fuerza 0. 3x solo con <code>personal</code> y RTX 50, o <code>--fg3</code>.</td></tr>
+    <tr><td>9</td><td><code>modelo_dlss</code></td><td><code>k</code></td><td>auto / "" / k / j / m / l</td><td><code>VACA_DLSS_PRESET</code></td><td>Modelo de DLSS. <code>""</code> deja el defecto del motor.</td></tr>
+    <tr><td>10</td><td><code>nitidez</code></td><td><code>0.2</code></td><td>Rango 0–1, paso 0,05</td><td><code>VACA_DLSS_SHARPEN</code></td><td>Nitidez de DLSS.</td></tr>
+    <tr><td>11</td><td><code>limite_fps</code></td><td><code>1000</code></td><td>1000 / 120 / 60 / 30</td><td><code>VACA_FRAME_INTERVAL_US</code></td><td>1000 → sin límite; 120→8333; 60→16667; 30→33333.</td></tr>
+    <tr><td>12</td><td><code>fg_pausa_videos</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_MOVIE_GATE</code> 1/0</td><td>Pausa FG durante los vídeos. Apagado es lo probado.</td></tr>
+    <tr><td>13</td><td><code>m_forzar_mfg</code></td><td><code>""</code></td><td>"" / 1</td><td><code>VACA_FORCE_MFG_RTX40</code></td><td>Fuerza el mod MFG Unlocker 3x en RTX 40. Experimental.</td></tr>
+    <tr><td>14</td><td><code>pasos</code></td><td><code>1</code></td><td>Toggle</td><td><code>VACA_CARD_STEPS</code> (vía <code>chosen()</code>)</td><td>Copias y rellenos de cada envío hechos en la GPU.</td></tr>
+    <tr><td>15</td><td><code>m_anisotropo</code></td><td><code>16,all</code></td><td>16,all / 16 / ""</td><td><code>VACA_ANISO</code></td><td>Filtrado anisótropo 16x en todo el mundo, solo donde el juego, o como consola.</td></tr>
+    <tr><td>16</td><td><code>pantalla_completa</code></td><td><code>1</code></td><td>Toggle</td><td><code>VACA_FULLSCREEN=1</code> si on; si off, sin variable</td><td>Pantalla completa sin bordes.</td></tr>
+  </tbody>
+</table>
+
+<h3>6.3 Luz y efectos (11)</h3>
+<table>
+  <thead><tr><th>#</th><th>Ajuste</th><th>Defecto</th><th>Control</th><th>Variable / consumo</th><th>Efecto</th></tr></thead>
+  <tbody>
+    <tr><td>17</td><td><code>luz</code></td><td><code>0.6</code></td><td>0.6 / 0.8 / 1 / 0.5 / 0</td><td><code>VACA_AMBIENT</code> (<code>""</code> si 0)</td><td>Estimación de luz indirecta sin rayos.</td></tr>
+    <tr><td>18</td><td><code>reflejos</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_AMBIENT_SPECULAR=0.3</code>, <code>VACA_RAYMISS_KEEP=1</code> si on</td><td>Stand-in de reflejos; el preset lo limpia salvo en <code>reflejos</code>.</td></tr>
+    <tr><td>19</td><td><code>aclarar_sombras</code></td><td><code>0</code></td><td>Rango 0–0,3, paso 0,03</td><td><code>VACA_SHADOW_LIFT</code></td><td>Aclara las sombras.</td></tr>
+    <tr><td>20</td><td><code>niebla</code></td><td><code>1</code></td><td>1 / 1.5 / 2 / 0</td><td><code>VACA_AMBIENT_AIR</code> (<code>""</code> si 0)</td><td>Límite de la niebla; sin rayos, el aire toma luz del cielo.</td></tr>
+    <tr><td>21</td><td><code>luz_un_rebote</code></td><td><code>1</code></td><td>Toggle</td><td><code>VACA_AMBIENT_ONCE=1</code> si on</td><td>La estimación no se ilumina a sí misma. El preset lo limpia.</td></tr>
+    <tr><td>22</td><td><code>filtro_verde</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_AMBIENT_CHROMA_SCRUB</code> 1/0</td><td>Quita picos verde neón. El preset fuerza 0.</td></tr>
+    <tr><td>23</td><td><code>sondas_neutras</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_PROBE_NEUTRAL=0.3</code> si on</td><td>Luz neutra en las sondas.</td></tr>
+    <tr><td>24</td><td><code>trazado_rayos</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_HW_RT=1</code>, <code>VACA_D3D12_DRED=light</code>; limpia ambiente</td><td>RT por hardware experimental. El preset no-RT lo limpia.</td></tr>
+    <tr><td>25</td><td><code>desbordes</code></td><td><code>1</code></td><td>1 / 2</td><td><code>VACA_NAN_SCRUB</code></td><td>Píxeles fuera de rango: a negro (probado) o al brillo máximo.</td></tr>
+    <tr><td>26</td><td><code>luz_agua</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_WATER_LIGHT=1</code></td><td>Luz del agua; puede dejar bloques oscuros.</td></tr>
+    <tr><td>27</td><td><code>caras_calima</code></td><td><code>fuera</code></td><td>fuera / dentro</td><td><code>VACA_LEAVE_OUT</code>: hashes si fuera; <code>""</code> si dentro</td><td>Reubicación de calcomanías y calima. <code>dentro</code> = más lento y puede emborronar.</td></tr>
+  </tbody>
+</table>
+
+<h3>6.4 Mando (7)</h3>
+<table>
+  <thead><tr><th>#</th><th>Ajuste</th><th>Defecto</th><th>Control</th><th>Variable / consumo</th><th>Efecto</th></tr></thead>
+  <tbody>
+    <tr><td>28</td><td><code>controles</code></td><td><code>auto</code></td><td>auto / gamepad / dualsense / keyboard</td><td><code>VACA_CONTROLS</code> si ≠ auto</td><td>Tipo de control.</td></tr>
+    <tr><td>29</td><td><code>playstation</code></td><td><code>auto</code></td><td>auto / 1 / 0</td><td><code>VACA_DUALSENSE</code> si ≠ auto</td><td>Mandos de PlayStation: automático, siempre o nunca.</td></tr>
+    <tr><td>30</td><td><code>zona_muerta</code></td><td><code>0</code></td><td>Rango 0–0,35, paso 0,01</td><td><code>VACA_STICK_DEADZONE</code> si &gt; 0</td><td>Zona muerta de los sticks.</td></tr>
+    <tr><td>31</td><td><code>vibracion</code></td><td><code>1</code></td><td>Toggle</td><td><code>VACA_RUMBLE=0</code> si off</td><td>Vibración.</td></tr>
+    <tr><td>32</td><td><code>intercambiar_ab</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_BUTTON_MAP="A=B,B=A"</code> si on</td><td>Intercambia A y B.</td></tr>
+    <tr><td>33</td><td><code>un_mando</code></td><td><code>1</code></td><td>Toggle</td><td><code>VACA_ONE_PAD=0</code> si off</td><td>Un solo mando para todo.</td></tr>
+    <tr><td>34</td><td><code>genericos</code></td><td><code>1</code></td><td>Toggle</td><td><code>VACA_GENERIC_PADS=0</code> si off</td><td>Mandos genéricos USB.</td></tr>
+  </tbody>
+</table>
+
+<h3>6.5 Teclado y ratón (6)</h3>
+<table>
+  <thead><tr><th>#</th><th>Ajuste</th><th>Defecto</th><th>Control</th><th>Variable / consumo</th><th>Efecto</th></tr></thead>
+  <tbody>
+    <tr><td>35</td><td><code>raton_teclado</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_MNK=1</code> si on</td><td>Ratón y teclado nativos.</td></tr>
+    <tr><td>36</td><td><code>sens_raton</code></td><td><code>0.06</code></td><td>Rango 0,02–0,2, paso 0,005</td><td><code>VACA_MOUSE_SENS</code> si ≠ 0,06</td><td>Sensibilidad del ratón.</td></tr>
+    <tr><td>37</td><td><code>invertir_y</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_MOUSE_INVERT_Y=1</code> si on</td><td>Invertir eje vertical.</td></tr>
+    <tr><td>38</td><td><code>capturar_raton</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_MOUSE_CAPTURE=1</code> si on</td><td>Captura el puntero en la ventana.</td></tr>
+    <tr><td>39</td><td><code>teclado_ingles</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_IME_ENGLISH=1</code> si on</td><td>Teclado en inglés dentro del juego.</td></tr>
+    <tr><td>40</td><td><code>autocentrado</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_VEHICLE_AUTO_CENTER=1</code> si on</td><td>Autocentrar la cámara en vehículos.</td></tr>
+  </tbody>
+</table>
+
+<h3>6.6 Interfaz (4)</h3>
+<table>
+  <thead><tr><th>#</th><th>Ajuste</th><th>Defecto</th><th>Control</th><th>Variable / consumo</th><th>Efecto</th></tr></thead>
+  <tbody>
+    <tr><td>41</td><td><code>ui_escala</code></td><td><code>100</code></td><td>Rango 80–120, paso 1</td><td>— (solo menús)</td><td>Escala de los menús.</td></tr>
+    <tr><td>42</td><td><code>ui_movimiento</code></td><td><code>0</code></td><td>Toggle</td><td>— (solo menús)</td><td>Reduce movimiento: sin flotar, sin ondas, sin animación de entrada.</td></tr>
+    <tr><td>43</td><td><code>ui_contraste</code></td><td><code>0</code></td><td>Toggle</td><td>— (solo menús)</td><td>Contraste reforzado.</td></tr>
+    <tr><td>44</td><td><code>registro</code></td><td><code>1</code></td><td>Toggle</td><td><code>VACA_BENCH_CSV</code>; habilita <code>VACA_PROFILE</code>; el log se escribe siempre</td><td>CSV por partida. Sin él no hay CSV ni perfil.</td></tr>
+  </tbody>
+</table>
+
+<h3>6.7 Avanzado (25)</h3>
+<table>
+  <thead><tr><th>#</th><th>Ajuste</th><th>Defecto</th><th>Control</th><th>Variable / consumo</th><th>Efecto</th></tr></thead>
+  <tbody>
+    <tr><td>45</td><td><code>texturas_repintadas</code></td><td><code>4</code></td><td>0 / 4 / 1</td><td><code>VACA_PAINTED_EVERY</code> (<code>""</code> si 0)</td><td>Revisión de texturas que el juego repinta. El preset fuerza <code>""</code>.</td></tr>
+    <tr><td>46</td><td><code>texturas_sin_espera</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_TEXTURE_NO_WAIT=1</code> si on</td><td>No esperar a que la textura cargue.</td></tr>
+    <tr><td>47</td><td><code>m_ms_texturas</code></td><td><code>16</code></td><td>Rango 4–32, paso 2</td><td><code>VACA_TEXSPK_PASS_MS</code></td><td>ms por fotograma para subir texturas.</td></tr>
+    <tr><td>48</td><td><code>m_vram_texturas</code></td><td><code>96</code></td><td>Rango 50–97, paso 1</td><td><code>VACA_TEXTURE_ROOM_PERCENT</code></td><td>% del presupuesto de VRAM para texturas.</td></tr>
+    <tr><td>49</td><td><code>m_margen_caras_mb</code></td><td><code>512</code></td><td>Rango 0–512, paso 64</td><td><code>VACA_FACE_HEADROOM_MB</code></td><td>Reserva para las primeras subidas de caras.</td></tr>
+    <tr><td>50</td><td><code>m_relevo</code></td><td><code>2</code></td><td>2 / 1 / 0</td><td><code>VACA_RELAY</code></td><td>Hilo de relevo de envíos; 2 es lo medido.</td></tr>
+    <tr><td>51</td><td><code>m_hilos_traduccion</code></td><td><code>1</code></td><td>1 / 0</td><td><code>VACA_THIN</code></td><td>Traducción en hilos propios.</td></tr>
+    <tr><td>52</td><td><code>m_unir_partes</code></td><td><code>8</code></td><td>8 / ""</td><td><code>VACA_JOIN_PARTS</code></td><td>Unir partes de envíos.</td></tr>
+    <tr><td>53</td><td><code>m_envio_asincrono</code></td><td><code>""</code></td><td>"" / 1</td><td><code>VACA_ASYNC_SUBMIT</code></td><td>Envío asíncrono; para FG sin traducción en hilos.</td></tr>
+    <tr><td>54</td><td><code>m_envio_separado</code></td><td><code>1</code></td><td>1 / ""</td><td><code>VACA_SUBMIT_SPLIT</code></td><td>Un hilo envía mientras otro prepara.</td></tr>
+    <tr><td>55</td><td><code>m_constantes_en_sitio</code></td><td><code>1</code></td><td>1 / ""</td><td><code>VACA_PORT_CONSTANTS</code></td><td>Montón de constantes en su sitio (PCIe); más rápido, puede dejar ecos.</td></tr>
+    <tr><td>56</td><td><code>m_bloque_en_tarjeta</code></td><td><code>1</code></td><td>1 / ""</td><td><code>VACA_PORT_CARD</code></td><td>Bloque de constantes en VRAM; la tarjeta copia.</td></tr>
+    <tr><td>57</td><td><code>m_lista_guarda_texturas</code></td><td><code>""</code></td><td>"" / 1</td><td><code>VACA_LIST_HOLDS</code></td><td>Cada lista guarda sus texturas una vez.</td></tr>
+    <tr><td>58</td><td><code>m_anisotropo_shaders</code></td><td><code>""</code></td><td>"" / 1</td><td><code>VACA_ANISO_STATIC</code></td><td>Anisótropo también en filtros de shaders; rehace pipelines.</td></tr>
+    <tr><td>59</td><td><code>m_cola_por_fotograma</code></td><td><code>1</code></td><td>1 / ""</td><td><code>VACA_DUE_INDEX</code></td><td>Cola de texturas por fotograma.</td></tr>
+    <tr><td>60</td><td><code>m_lotes_indirectos</code></td><td><code>2</code></td><td>2 / 1 / 0</td><td><code>VACA_INDIRECT_BATCH</code></td><td>Lotes de dibujos indirectos.</td></tr>
+    <tr><td>61</td><td><code>m_sin_copias_grandes</code></td><td><code>1</code></td><td>1 / ""</td><td><code>VACA_WC_NO_BACK</code></td><td>Saltar copias de vuelta grandes.</td></tr>
+    <tr><td>62</td><td><code>m_vistas_suaves</code></td><td><code>copies</code></td><td>copies / ""</td><td><code>VACA_SOFT_VIEWS</code></td><td>Vistas suaves, sin congelaciones al cortar.</td></tr>
+    <tr><td>63</td><td><code>m_profundidad_temprana</code></td><td><code>1</code></td><td>1 / ""</td><td><code>VACA_EARLY_DEPTH</code></td><td>Prueba de profundidad temprana.</td></tr>
+    <tr><td>64</td><td><code>m_barreras_estrechas</code></td><td><code>""</code></td><td>"" / 1</td><td><code>VACA_NARROW_BARRIERS</code></td><td>Barreras estrechas; medido, ruido.</td></tr>
+    <tr><td>65</td><td><code>m_constantes_tras_copias</code></td><td><code>""</code></td><td>"" / 1</td><td><code>VACA_PLACED_FILLS</code></td><td>Constantes tras copias colocadas.</td></tr>
+    <tr><td>66</td><td><code>m_comparar_desde_kb</code></td><td><code>""</code></td><td>"" / 64 / 1024</td><td><code>VACA_CARD_BUFFERS_MIN_KB</code></td><td>Comparar en la tarjeta desde KB.</td></tr>
+    <tr><td>67</td><td><code>rt_prueba</code></td><td><code>normal</code></td><td>normal / sin_rayos / sin_refit / en_sitio</td><td><code>VACA_HW_RT_LIFT</code>, <code>VACA_HW_RT_REFIT</code>, <code>VACA_HW_RT_FRESH</code></td><td>Solo con RT: qué mitad del camino se prueba. Diagnóstico.</td></tr>
+    <tr><td>68</td><td><code>consola</code></td><td><code>series-x</code></td><td>series-x / series-s</td><td><code>--console</code> + <code>VACA_NATIVE_1440P</code> (solo series-x)</td><td>Series S: menos detalle y sin DLAA (pasa a Quality).</td></tr>
+    <tr><td>69</td><td><code>perfil</code></td><td><code>0</code></td><td>Toggle</td><td><code>VACA_PROFILE=90,210,10,&lt;fichero&gt;</code></td><td>Perfil de muestreo de 90–210 s; requiere <code>registro=1</code>.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="contratos">7. Contratos: pantalla vs. motor (P0)</h2>
+
+<h3>7.1 La pantalla enseña <code>efectivo()</code>; el motor recibe <code>chosen()</code> y el preset</h3>
+<p>La pantalla de ajustes pinta el valor con <code>self.app.ajustes.efectivo(def.key)</code> (<code>pantallas.rs:1054</code>). Los interruptores, además, se pintan con <code>on(def.key)</code>, el valor crudo (<code>pantallas.rs:1125</code>). Pero al arrancar, el motor recibe:</p>
+<ul>
+  <li><code>chosen()</code>, que con un preset no personal fuerza <code>dlss</code> y <code>fg</code> (<code>ajustes.rs:284-315</code>);</li>
+  <li><code>engine()</code>, que aplica el bloque del preset <em>después</em> de los ajustes individuales y pisa repintado, slots, RT, stand-in y filtro verde (<code>ajustes.rs:480-532</code>).</li>
+</ul>
+
+<table>
+  <thead><tr><th>Ajuste</th><th>Lo que puede enseñar la pantalla</th><th>Lo que recibe el motor con <code>preset=mejor</code></th><th>Evidencia</th></tr></thead>
+  <tbody>
+    <tr><td><code>dlss</code></td><td>Equilibrado, Rendimiento, DLAA o Desactivado</td><td><strong>Quality</strong></td><td><code>ajustes.rs:284-291</code></td></tr>
+    <tr><td><code>fg</code></td><td>3x o Desactivada</td><td><strong>2x</strong> (con <code>rt</code>, 0)</td><td><code>ajustes.rs:308-315</code></td></tr>
+    <tr><td><code>texturas_repintadas</code></td><td>Revisar cada fotograma (1) o cada 4 (4)</td><td><strong>Sin repintado</strong> (<code>VACA_PAINTED_EVERY=""</code>)</td><td><code>ajustes.rs:362-363</code>, <code>:492</code></td></tr>
+    <tr><td><code>reflejos</code></td><td>Activado</td><td><strong>Apagado</strong> (specular y raymiss vacíos)</td><td><code>ajustes.rs:375-376</code>, <code>:500-501</code></td></tr>
+    <tr><td><code>luz_un_rebote</code></td><td>Activado</td><td><strong>Apagado</strong> (<code>VACA_AMBIENT_ONCE=""</code>)</td><td><code>ajustes.rs:377-379</code>, <code>:504</code></td></tr>
+    <tr><td><code>filtro_verde</code></td><td>Activado</td><td><strong>0</strong> (sin filtro)</td><td><code>ajustes.rs:387</code>, <code>:508</code></td></tr>
+    <tr><td><code>trazado_rayos</code></td><td>Activado</td><td><strong>Apagado</strong> (<code>VACA_HW_RT=""</code>)</td><td><code>ajustes.rs:394-425</code>, <code>:509-510</code></td></tr>
+  </tbody>
+</table>
+
+<div class="box p0">
+  <h4>Reproducción en dos minutos</h4>
+  <ol>
+    <li>En <code>galifornia-ajustes.txt</code> pon <code>preset=mejor</code>, <code>modo=personal</code> y <code>dlss=balanced</code>.</li>
+    <li>Abre <code>GALIFORNIA.exe</code> → Ajustes → Imagen. La pantalla dirá <strong>Equilibrado</strong>.</li>
+    <li>Juega y abre el log de esa partida (<code>logs\galifornia-*.log</code>). Verás <code>GALIFORNIA ajuste: VACA_DLSS_MODE=quality</code>.</li>
+    <li>Cambia a <code>preset=personal</code> y repite: el log dirá <code>balanced</code> y la pantalla seguirá diciendo Equilibrado. Ahí está la contradicción.</li>
+  </ol>
+  <p class="small">El log lo escribe <code>prepare()</code> con lo que realmente aplica (<code>main.rs:510-524</code>). Es la forma más rápida de comprobar cualquier ajuste sin adivinar.</p>
+</div>
+
+<p><strong>Con tu archivo actual</strong> (<code>preset=mejor</code>, <code>modo=personal</code>, <code>dlss=quality</code>, <code>fg=2</code>, <code>texturas_repintadas=0</code>, <code>modelo_dlss=m</code>, <code>nitidez=0.3</code>, <code>caras_calima=dentro</code>) el grueso coincide por casualidad: DLSS ya es Quality y FG ya es 2x. Pero el contrato sigue siendo frágil: en cuanto cambies <code>dlss</code>, <code>fg</code> o <code>texturas_repintadas</code> desde la pantalla, el preset Mejor puede pisarlo sin que lo veas. Además, <code>caras_calima=dentro</code> es la opción lenta (la pista lo dice), así que si buscas FPS, ese es el primer sitio donde mirar.</p>
+
+<h3>7.2 «Personalizado» no es personalizado: hace falta tocar también el preset</h3>
+<p><code>personalize()</code> copia los valores efectivos de las 5 claves del modo y pone <code>modo=personal</code> (<code>ui/mod.rs:1019-1028</code>). Nunca pone <code>preset=personal</code>. Por eso:</p>
+<ul>
+  <li>Con <code>preset=mejor</code> + <code>modo=personal</code>, los ajustes individuales de DLSS, FG y repintado siguen dominados por el preset.</li>
+  <li>El texto «Personal = los ajustes individuales» (<code>README.md:53</code>; <code>INSTRUCCIONES.md:95</code>) solo es cierto si <strong>además</strong> el preset es personal.</li>
+  <li>La nota de la pestaña Imagen solo enseña el modo (<code>pantallas.rs:1036-1040</code>); no dice qué preset está mandando.</li>
+</ul>
+
+<div class="box p1">
+  <h4>Arreglo recomendado (elegir uno)</h4>
+  <ul>
+    <li><strong>Opción A (la más honesta):</strong> al tocar un ajuste que el preset pisa, poner <code>preset=personal</code> y avisar con un toast: «Preset cambiado a Personalizado para que mande este ajuste». Conserva los valores efectivos antes de cambiar, como ya hace <code>personalize()</code> con las claves del modo.</li>
+    <li><strong>Opción B (la más segura):</strong> con un preset no personal, deshabilitar o atenuar los controles que pisa y enseñar «Lo decide el preset Mejor». El usuario ve por qué no cambia.</li>
+    <li><strong>Opción C (la más simple):</strong> añadir un aviso fijo en la pestaña Imagen: «Preset Mejor activo: DLSS Quality, FG 2x, sin repintado. Para que manden tus ajustes, pon Preset = Personalizado».</li>
+  </ul>
+</div>
+
+<h3>7.3 Las tres entradas de línea de comandos ignoran el archivo de ajustes</h3>
+<p><code>run()</code> construye un <code>Chosen::default()</code> y lo modifica con <code>--fg3</code>/<code>--fg2</code>/<code>--fg0</code>/<code>--ajustes</code>; luego llama a <code>play()</code>, que hace <code>prepare(root, chosen, &amp;[])</code> (<code>main.rs:112-129</code>, <code>:271-280</code>). No carga <code>galifornia-ajustes.txt</code>. El menú, en cambio, sí pasa <code>ajustes.engine(live)</code> y <code>ajustes.chosen()</code> (<code>juego.rs:84-90</code>).</p>
+<p>Consecuencia: el mismo <code>GALIFORNIA.exe</code> juega con ajustes distintos según se abra con doble clic o con <code>--consola</code>. <code>--ajustes</code> es el caso más confuso: muestra un menú de consola de 5 opciones y luego juega, pero no lee el archivo que el usuario configuró en los menús nativos. Si la intención es que <code>--consola</code> sea «la base medida», hay que decirlo y separarlo; si no, debe leer el archivo como el menú.</p>
+
+<h2 id="p1">8. Hallazgos P1</h2>
+
+<div class="box p1">
+  <h3>P1-1 · <code>frontend.rs</code> e <code>index.html</code> son código muerto (915 + página web)</h3>
+  <p><code>main.rs</code> declara <code>ajustes</code>, <code>equipo</code>, <code>juego</code>, <code>partidas</code>, <code>ui</code> y <code>win</code> (<code>main.rs:35-41</code>); <code>frontend</code> no está. El archivo tiene 915 líneas, un <code>DEFAULTS</code> de 23 claves que ya no coincide con el bueno (dlss <code>quality</code> vs <code>dlaa</code>, nitidez <code>0</code> vs <code>0.2</code>, pantalla completa <code>0</code> vs <code>1</code>; <code>frontend.rs:38-62</code>) y un <code>Chosen</code> al que le faltan <code>profiling</code> y <code>console</code> (<code>frontend.rs:143-149</code>). Si alguien añade <code>mod frontend;</code>, no compila.</p>
+  <p><strong>Impacto:</strong> dos implementaciones de los mismos ajustes, una de ellas rota; confusión para quien lea el repo y riesgo de que una herramienta edite la equivocada. <code>ui/index.html</code> solo se usa desde <code>frontend.rs:33</code>, así que también queda huérfano.</p>
+  <p><strong>Arreglo:</strong> borrar ambos o moverlos a <code>archivo/</code> con una nota. Si se quiere conservar la UI web, declararla, arreglar el <code>Chosen</code> y unificar la tabla con <code>ajustes.rs</code>; mientras tanto, no dejarla en <code>src/</code> como si se compilara.</p>
+</div>
+
+<div class="box p1">
+  <h3>P1-2 · El CI del motor nunca se ejecuta</h3>
+  <p>El workflow real está en la raíz: <code>.github/workflows/windows.yml</code>. Compila el motor (<code>:20-22</code>), compila el lanzador (<code>:24-26</code>, sin <code>--locked</code>) y ejecuta solo los tests de <code>exo</code> (<code>:28-30</code>). El workflow del motor, <code>engine/.github/workflows/ci.yml</code>, define clippy x2 y <code>cargo test --workspace</code> (<code>:27-33</code>), pero GitHub solo lee <code>.github/workflows</code> en la raíz del repositorio. <code>git -C engine rev-parse --show-toplevel</code> devuelve la raíz, no <code>engine/</code>: no es un submódulo ni un repo aparte. Por tanto, esos tres gates <strong>no se ejecutan nunca</strong>.</p>
+  <p><strong>Impacto:</strong> el motor puede romper tests o clippy sin que nadie se entere; el único gate real es «compila y el lanzador pasa sus 24 tests». Además, el build del lanzador no usa <code>--locked</code>, así que una dependencia puede cambiar sin querer.</p>
+  <p><strong>Arreglo:</strong> mover el workflow del motor a la raíz con <code>working-directory: engine</code>, o convertirlo en un <code>workflow_call</code> reutilizable; añadir <code>cargo clippy</code> y <code>cargo test --workspace</code> del motor; poner <code>--locked</code> también en <code>exo</code>.</p>
+</div>
+
+<div class="box p1">
+  <h3>P1-3 · Toolchain y documentación no coinciden; clippy del lanzador falla</h3>
+  <table>
+    <thead><tr><th>Fuente</th><th>Dice</th><th>Realidad</th></tr></thead>
+    <tbody>
+      <tr><td><code>engine/rust-toolchain.toml:2</code></td><td>—</td><td><code>stable-x86_64-pc-windows-gnu</code> (GNU, no MSVC, no 1.98.1 fijo)</td></tr>
+      <tr><td><code>engine/Cargo.toml:10</code></td><td>—</td><td><code>rust-version = "1.89"</code></td></tr>
+      <tr><td><code>engine/AGENTS.md:95</code></td><td>1.98.1, MSVC, <code>rust-version = 1.88</code></td><td>Falso en las tres cosas</td></tr>
+      <tr><td><code>docs/COMPILAR.md:8-9</code></td><td>Visual Studio Build Tools + Windows SDK obligatorios</td><td>El toolchain GNU funciona sin VS; el README del motor dice que el toolchain de este PC es GNU</td></tr>
+    </tbody>
+  </table>
+  <p>Además, <code>cargo clippy --all-targets --locked -- -D warnings</code> en <code>exo</code> falla en <code>build.rs:99</code>:</p>
+  <pre><code>error: manual implementation of `.is_multiple_of()`
+  --&gt; build.rs:99:11
+   |
+99 |     while res.len() % 4 != 0 {
+   |           ^^^^^^^^^^^^^^^^^^ help: replace with: `!res.len().is_multiple_of(4)`</code></pre>
+  <p><strong>Arreglo:</strong> decidir el toolchain real (GNU stable o MSVC 1.98.1) y actualizar <code>AGENTS.md</code> y <code>COMPILAR.md</code>; alinear <code>rust-version</code> con la realidad; aplicar el cambio de una línea en <code>build.rs:99</code> y añadir un job de clippy para <code>exo</code>. Es seguro: <code>is_multiple_of</code> está estable desde 1.87 y el MSRV declarado es 1.89.</p>
+</div>
+
+<div class="box p1">
+  <h3>P1-4 · <code>write_settings()</code> escribe hardware de otra máquina en un archivo que <code>run</code> no lee</h3>
+  <p>En cada arranque, <code>prepare()</code> llama a <code>write_settings(chosen)</code> (<code>main.rs:311</code>), que escribe <code>%LOCALAPPDATA%\vaca\vaca-settings.txt</code> con valores fijos: <code>VACA_ADAPTER="NVIDIA GeForce RTX 4090"</code>, <code>VACA_KEEP_RAM_GB=28</code>, <code>VACA_PIPELINE_WORKERS=10</code>, <code>VACA_DSTORAGE_WORKERS=12</code>, <code>VACA_FAST_CORES=2</code>, <code>VACA_TEXTURE_ROOM_PERCENT=96</code>, <code>VACA_FACE_HEADROOM_MB=512</code> (<code>main.rs:245-256</code>).</p>
+  <p>Dos problemas:</p>
+  <ul>
+    <li><strong>No es la fuente de verdad de esta partida.</strong> GALIFORNIA arranca con <code>run</code> (<code>main.rs:536</code>), y <code>run</code> no lee ese archivo: el menú F1 se construye solo con el entorno (<code>menu.rs:1095-1113</code>). Solo lo lee <code>vaca play</code> (<code>play.rs:400</code>, <code>:1427</code>). <code>VACA_KEEP_RAM_GB</code> solo lo consume <code>play</code> (<code>play.rs:1386</code>).</li>
+    <li><strong>Pisa la configuración de <code>vaca play</code>/F1.</strong> Si el usuario usa también <code>vaca play</code> o importa ajustes desde F1, GALIFORNIA le sobrescribe el archivo con los valores de un 4090 y 28 GB. <code>VACA_ADAPTER</code> sí se lee si está en el entorno (<code>host.rs:1768-1781</code>), pero aquí solo se escribe al archivo; el riesgo es que un día se pase por entorno y seleccione una tarjeta que no existe (el motor cae al adaptador del monitor si no la encuentra, pero el aviso es engañoso).</li>
+  </ul>
+  <p><strong>Arreglo:</strong> derivar esos valores de <code>equipo::detectado()</code> (GPU, VRAM, hilos) o eliminarlos; no escribir el archivo de <code>play</code> desde el lanzador; si se necesita persistir algo, usar un archivo propio de GALIFORNIA. Como mínimo, no hardcodear «RTX 4090» ni «28 GB».</p>
+</div>
+
+<div class="box p1">
+  <h3>P1-5 · El icono GNU no está versionado y un clon limpio compila sin icono</h3>
+  <p><code>exo/build.rs:22-29</code> usa <code>ui/galifornia-icono.o</code> para el enlazador GNU y solo avisa si falta. Ese archivo no está en git: <code>git ls-files</code> no lo conoce y <code>.gitignore:42</code> ignora <code>**/*.o</code>. En un clon limpio con toolchain GNU, <code>GALIFORNIA.exe</code> se compila sin icono (el aviso queda en la salida de compilación).</p>
+  <p><strong>Arreglo:</strong> versionar el <code>.o</code> (si la política de assets lo permite), generarlo en <code>build.rs</code> con <code>windres</code> a partir del <code>.ico</code>, o documentar el paso y añadir una comprobación de CI que falle si falta. La opción más robusta es generarlo: el <code>.ico</code> sí está versionado y <code>windres</code> viene con MinGW.</p>
+</div>
+
+<h2 id="p2">9. Hallazgos P2</h2>
+
+<div class="box p2">
+  <h3>P2-1 · El texto de <code>registro</code> promete un log que se escribe siempre</h3>
+  <p>La pista dice «Un log y un CSV por partida» (<code>pantallas.rs:202</code>). El log se crea siempre en <code>prepare()</code> (<code>main.rs:308-310</code>); el ajuste solo decide si se escribe el CSV (<code>VACA_BENCH_CSV</code>, <code>main.rs:482</code>) y si se permite el perfil (<code>main.rs:491-494</code>). Aclarar: «CSV por partida; el log se escribe siempre».</p>
+</div>
+
+<div class="box p2">
+  <h3>P2-2 · El rango de <code>sens_raton</code> de la pantalla no cubre lo que acepta el archivo</h3>
+  <p>La pantalla ofrece 0,02–0,2 (<code>pantallas.rs:193</code>); <code>allowed()</code> acepta 0,01–0,5 (<code>ajustes.rs:165</code>). Un valor escrito a mano en el archivo puede ser válido para el motor pero inalcanzable desde la UI, y al mover el deslizador se recorta. Alinear los dos rangos o documentar el margen.</p>
+</div>
+
+<div class="box p2">
+  <h3>P2-3 · La pista de <code>modo</code> no dice que depende del preset</h3>
+  <p>Dice que los tres modos usan modelo K y FG 2x (<code>pantallas.rs:87</code>), pero no que <code>modo</code> es inerte si <code>preset</code> no es <code>personal</code>. Añadir: «Solo se aplica con Preset = Personalizado; si no, manda el preset».</p>
+</div>
+
+<div class="box p2">
+  <h3>P2-4 · El preflight de caché usa <code>C:\Windows\INF</code> fijo y la fecha del INF</h3>
+  <p><code>ui/mod.rs:410-412</code> lee <code>C:\Windows\INF</code> en duro; debería usar <code>%WINDIR%</code>. Además, compara la fecha de modificación del <code>oem*.inf</code> con la del <code>host-pipelines.bin</code> (<code>:434-447</code>): Windows puede conservar la fecha original del INF al instalar el driver, así que la heurística puede dar falsos positivos o no avisar. Es un aviso, no un fallo bloqueante; si se queda, conviene moverlo a un módulo propio con tests y usar la versión del driver (registro) o la fecha real de instalación.</p>
+</div>
+
+<div class="box p2">
+  <h3>P2-5 · Deuda conocida de formato; no ejecutar <code>cargo fmt</code></h3>
+  <p><code>engine/AGENTS.md:63</code> documenta que <code>cargo fmt --all -- --check</code> da 3.777 hunks y que no hay gate de formato. No es un bug y no se debe formatear el árbol entero: invalidaría la caché de shaders y llenaría el diff. Se deja como deuda consciente; si se toca, hacerlo por archivos y con revisión aparte.</p>
+</div>
+
+<h2 id="plan">10. Plan de corrección priorizado</h2>
+
+<table>
+  <thead><tr><th>ID</th><th>Sev.</th><th>Acción</th><th>Archivos</th><th>Esfuerzo</th><th>Cómo verificar</th></tr></thead>
+  <tbody>
+    <tr><td>P0-1</td><td><span class="badge p0">P0</span></td><td>Una sola fuente de verdad para pantalla y motor: <code>Resolved</code> con un campo por ajuste, usado por <code>engine()</code> y por <code>pantallas.rs</code>; o, como mínimo, que la pantalla pinte <code>chosen()</code> y las variables del preset.</td><td><code>ajustes.rs</code>, <code>pantallas.rs</code></td><td>Media</td><td>El test de los 2 minutos: <code>dlss=balanced</code> + <code>preset=mejor</code> debe enseñar y aplicar lo mismo.</td></tr>
+    <tr><td>P0-2</td><td><span class="badge p0">P0</span></td><td><code>personalize()</code> debe poner <code>preset=personal</code> cuando el ajuste tocado lo pise el preset, o deshabilitar/atenuar esos controles y explicarlo.</td><td><code>ui/mod.rs</code>, <code>pantallas.rs</code></td><td>Baja</td><td>Tocar DLSS con preset Mejor: el menú debe avisar y el log debe reflejar el valor elegido.</td></tr>
+    <tr><td>P0-3</td><td><span class="badge p0">P0</span></td><td><code>play()</code> debe cargar <code>Ajustes</code> y pasar <code>chosen()</code>/<code>engine()</code>; si se quiere conservar la base medida, añadir <code>--base</code> explícito.</td><td><code>main.rs</code></td><td>Baja</td><td><code>--consola</code> y el menú deben producir el mismo log para el mismo archivo (salvo <code>--base</code>).</td></tr>
+    <tr><td>P1-1</td><td><span class="badge p1">P1</span></td><td>Borrar o archivar <code>frontend.rs</code> e <code>index.html</code>; si se conservan, declararlos y unificar la tabla.</td><td><code>exo/src</code>, <code>exo/ui</code></td><td>Baja</td><td><code>git grep frontend</code> no debe encontrar un módulo no declarado.</td></tr>
+    <tr><td>P1-2</td><td><span class="badge p1">P1</span></td><td>Mover el CI del motor a la raíz o hacerlo reutilizable; añadir clippy/test del motor y <code>--locked</code> en <code>exo</code>.</td><td><code>.github/workflows</code>, <code>engine/.github</code></td><td>Media</td><td>Un PR debe ejecutar los 3 gates del motor y los tests del lanzador.</td></tr>
+    <tr><td>P1-3</td><td><span class="badge p1">P1</span></td><td>Decidir toolchain real y actualizar <code>AGENTS.md</code>/<code>COMPILAR.md</code>; arreglar <code>build.rs:99</code> y añadir clippy de <code>exo</code>.</td><td><code>build.rs</code>, docs, CI</td><td>Baja</td><td><code>cargo clippy --all-targets --locked -- -D warnings</code> en <code>exo</code> en verde.</td></tr>
+    <tr><td>P1-4</td><td><span class="badge p1">P1</span></td><td>Derivar hardware de <code>equipo</code> o eliminar <code>write_settings()</code>; no pisar el archivo de <code>play</code>.</td><td><code>main.rs</code></td><td>Baja</td><td>En otra GPU, el log no debe decir «RTX 4090» ni «28 GB».</td></tr>
+    <tr><td>P1-5</td><td><span class="badge p1">P1</span></td><td>Versionar o generar <code>galifornia-icono.o</code>; comprobar en CI que el GNU build tiene icono.</td><td><code>build.rs</code>, <code>.gitignore</code>, CI</td><td>Baja</td><td>Clon limpio + build GNU: el exe tiene icono.</td></tr>
+    <tr><td>P2-1..5</td><td><span class="badge p2">P2</span></td><td>Textos de <code>registro</code>/<code>modo</code>, rango de <code>sens_raton</code>, <code>%WINDIR%</code> en el preflight, deuda de formato.</td><td><code>pantallas.rs</code>, <code>ajustes.rs</code>, <code>ui/mod.rs</code></td><td>Baja</td><td>Revisión visual y tests de valores.</td></tr>
+  </tbody>
+</table>
+
+<h3>10.1 Esbozo de los cambios P0</h3>
+
+<p><strong>P0-1, idea:</strong> construir una vez un <code>Resolved</code> y usarlo en los dos lados. Hoy <code>engine()</code> y <code>chosen()</code> ya calculan el resultado; el problema es que la UI no lo consume. La forma menos invasiva es añadir un método que devuelva el valor aplicado por clave y usarlo en <code>setting()</code>/<code>toggle_row()</code>:</p>
+<pre><code>// ajustes.rs (esbozo)
+pub(crate) fn aplicado(&amp;self, key: &amp;str) -&gt; Option&lt;String&gt; {
+    let chosen = self.chosen();
+    match key {
+        "dlss" =&gt; Some(chosen.mode.to_string()),
+        "fg"   =&gt; Some(chosen.framegen.to_string()),
+        "nitidez" =&gt; Some(chosen.sharpen.to_string()),
+        "pasos" =&gt; Some(if chosen.card_steps { "1" } else { "0" }.into()),
+        // ... y las claves que el bloque de preset pisa, leyendo el último `put`
+        _ =&gt; None,
+    }
+}</code></pre>
+<p class="small">Mejor aún: que <code>engine()</code> se construya a partir de ese mismo <code>Resolved</code> para que no puedan divergir. El test de los 2 minutos es la red de seguridad.</p>
+
+<p><strong>P0-2, idea:</strong> extender <code>personalize()</code> para que también haga personal el preset cuando el ajuste esté en la lista de los que el preset pisa:</p>
+<pre><code>fn personalize(&amp;mut self, key: &amp;str) {
+    if self.ajustes.get("preset") != "personal" &amp;&amp; preset_pisa(key) {
+        // conservar lo que el preset estaba aplicando antes de soltarlo
+        self.set("preset", "personal");
+        self.say("Preset cambiado a Personalizado para que mande este ajuste.", false);
+    }
+    if crate::ajustes::DE_LOS_MODOS.contains(&amp;key) &amp;&amp; self.ajustes.modo().is_some() {
+        // lo que ya hace hoy
+    }
+}</code></pre>
+<p class="small"><code>preset_pisa(key)</code> devuelve true para <code>dlss</code>, <code>fg</code>, <code>texturas_repintadas</code>, <code>reflejos</code>, <code>luz_un_rebote</code>, <code>filtro_verde</code> y <code>trazado_rayos</code> cuando el preset no es personal. Si prefieres no cambiar el preset automáticamente, usa la opción B (deshabilitar) y muestra el aviso.</p>
+
+<p><strong>P0-3, idea:</strong> unificar la carga en <code>play()</code>:</p>
+<pre><code>fn play(root: &amp;Path, chosen: &amp;Chosen) -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let ajustes = Ajustes::load(&amp;root.join("galifornia-ajustes.txt"));
+    let live = root.join("galifornia-vivo.txt");
+    let extra = ajustes.engine(&amp;live);
+    let (mut command, log) = prepare(root, &amp;ajustes.chosen(), &amp;extra)?;
+    limpiar_heredados(&amp;mut command, &amp;extra);
+    // ...
+}</code></pre>
+<p class="small">Si <code>--consola</code> debe seguir siendo «la base medida», deja <code>--base</code> como la ruta sin archivo y documenta la diferencia. Lo importante es que la ruta por defecto y el menú no se contradigan.</p>
+
+<h2 id="verificar">11. Checklist de verificación</h2>
+
+<table>
+  <thead><tr><th>Comprobación</th><th>Comando / acción</th><th>Esperado</th></tr></thead>
+  <tbody>
+    <tr><td>Tests del lanzador</td><td><code>cd exo; cargo test --locked</code></td><td>24 tests, 0 fallos</td></tr>
+    <tr><td>Clippy del lanzador</td><td><code>cd exo; cargo clippy --all-targets --locked -- -D warnings</code></td><td>Hoy falla en <code>build.rs:99</code>; tras el parche, verde</td></tr>
+    <tr><td>Nombre</td><td><code>git grep -n "California"</code></td><td>Solo las 5 de <code>GALIFORNIA.AICalifornia</code> (ABI)</td></tr>
+    <tr><td>Icono</td><td><code>git check-ignore -v exo/ui/galifornia-icono.o</code></td><td>Ignorado por <code>.gitignore:42</code>; hay que decidir</td></tr>
+    <tr><td>CI del motor</td><td><code>git -C engine rev-parse --show-toplevel</code></td><td>La raíz; el workflow de <code>engine/.github</code> no corre</td></tr>
+    <tr><td>Build del motor</td><td><code>cd engine; cargo build --release --locked -p vaca --features ab</code></td><td>Lo hace el CI de la raíz; no se reejecutó aquí</td></tr>
+    <tr><td>Tests del motor</td><td><code>cd engine; cargo test --workspace --locked</code></td><td>No se ejecutó aquí; el gate que lo haría está muerto</td></tr>
+    <tr><td>Contrato DLSS</td><td><code>preset=mejor</code>, <code>modo=personal</code>, <code>dlss=balanced</code>; abrir menú y jugar</td><td>Hoy: pantalla «Equilibrado», log <code>VACA_DLSS_MODE=quality</code>. Debe dejar de pasar.</td></tr>
+    <tr><td>Contrato FG</td><td><code>preset=mejor</code>, <code>modo=personal</code>, <code>fg=3</code></td><td>Hoy: pantalla 3x, log <code>VACA_FRAMEGEN_X=2</code>. Debe dejar de pasar.</td></tr>
+    <tr><td>Contrato repintado</td><td><code>preset=mejor</code>, <code>modo=personal</code>, <code>texturas_repintadas=1</code></td><td>Hoy: pantalla «cada fotograma», log <code>VACA_PAINTED_EVERY=</code>. Debe dejar de pasar.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="evidencias">12. Índice de evidencias</h2>
+
+<table>
+  <thead><tr><th>Afirmación</th><th>Evidencia</th></tr></thead>
+  <tbody>
+    <tr><td>69 ajustes: 47 + 22</td><td><code>exo/src/ajustes.rs:81-134</code> (DEFAULTS), <code>:29-69</code> (MOTOR)</td></tr>
+    <tr><td>7 pestañas y 69 controles</td><td><code>exo/src/ui/pantallas.rs:48</code>, <code>:50-249</code></td></tr>
+    <tr><td>La pantalla pinta <code>efectivo()</code></td><td><code>exo/src/ui/pantallas.rs:1054</code></td></tr>
+    <tr><td>Los toggles pintan el valor crudo</td><td><code>exo/src/ui/pantallas.rs:1125</code></td></tr>
+    <tr><td><code>modo</code> pisa 5 claves</td><td><code>exo/src/ajustes.rs:261-277</code>, <code>:545-563</code></td></tr>
+    <tr><td>El preset pisa DLSS/FG en <code>chosen()</code></td><td><code>exo/src/ajustes.rs:284-315</code></td></tr>
+    <tr><td>El preset pisa repintado/RT/stand-in en <code>engine()</code></td><td><code>exo/src/ajustes.rs:480-532</code></td></tr>
+    <tr><td><code>personalize()</code> solo pone <code>modo=personal</code></td><td><code>exo/src/ui/mod.rs:1019-1028</code></td></tr>
+    <tr><td>README dice «Personal = ajustes individuales»</td><td><code>README.md:53</code>; <code>INSTRUCCIONES.md:95</code></td></tr>
+    <tr><td>El menú pasa <code>chosen()</code> y <code>engine()</code></td><td><code>exo/src/juego.rs:84-90</code></td></tr>
+    <tr><td>La CLI llama a <code>prepare(..., &amp;[])</code></td><td><code>exo/src/main.rs:271-280</code></td></tr>
+    <tr><td>El entorno gana a lo que pone el lanzador</td><td><code>exo/src/main.rs:511-524</code></td></tr>
+    <tr><td><code>limpiar_heredados</code> protege 9 variables</td><td><code>exo/src/main.rs:565-607</code></td></tr>
+    <tr><td>El motor arranca con <code>run</code></td><td><code>exo/src/main.rs:536</code></td></tr>
+    <tr><td><code>run</code> no lee el archivo de <code>play</code>; el menú F1 usa el entorno</td><td><code>engine/crates/vaca-gpu/src/host/menu.rs:1095-1113</code>, <code>:615-623</code></td></tr>
+    <tr><td><code>play</code> sí lee <code>vaca-settings.txt</code></td><td><code>engine/apps/vaca/src/play.rs:400</code>, <code>:1427</code></td></tr>
+    <tr><td><code>VACA_KEEP_RAM_GB</code> solo lo usa <code>play</code></td><td><code>engine/apps/vaca/src/play.rs:1378-1408</code></td></tr>
+    <tr><td><code>VACA_ADAPTER</code> se lee en el host</td><td><code>engine/crates/vaca-gpu/src/host.rs:1768-1781</code></td></tr>
+    <tr><td>Slots por defecto = 393.216</td><td><code>engine/crates/vaca-gpu/src/descriptor/host.rs:3374</code> (<code>DYNAMIC + DYNAMIC/2</code>)</td></tr>
+    <tr><td>DLSS preset acepta default/auto/e/f/j/k/l/m</td><td><code>engine/crates/vaca-gpu/src/streamline.rs:137-139</code></td></tr>
+    <tr><td><code>VACA_LEAVE_OUT=""</code> = ejecutar (más lento)</td><td><code>engine/crates/vaca-gpu/src/host/menu.rs:284</code>; <code>exo/src/ajustes.rs:438</code></td></tr>
+    <tr><td>El test de los 69 ajustes</td><td><code>exo/src/ui/pantallas.rs:1324-1348</code></td></tr>
+    <tr><td>El test de la base segura</td><td><code>exo/src/ajustes.rs:626-646</code></td></tr>
+    <tr><td>El test del preset Rendimiento</td><td><code>exo/src/ajustes.rs:649-662</code></td></tr>
+    <tr><td><code>frontend</code> no está declarado</td><td><code>exo/src/main.rs:35-41</code></td></tr>
+    <tr><td><code>frontend</code> tiene 23 claves divergentes</td><td><code>exo/src/frontend.rs:38-62</code></td></tr>
+    <tr><td><code>frontend</code> no compilaría (<code>Chosen</code> incompleto)</td><td><code>exo/src/frontend.rs:143-149</code>; <code>exo/src/main.rs:48-63</code></td></tr>
+    <tr><td>CI raíz: solo tests de <code>exo</code></td><td><code>.github/workflows/windows.yml:20-30</code></td></tr>
+    <tr><td>CI motor: 3 gates</td><td><code>engine/.github/workflows/ci.yml:27-33</code></td></tr>
+    <tr><td>Toolchain real GNU</td><td><code>engine/rust-toolchain.toml:2</code></td></tr>
+    <tr><td>MSRV real 1.89</td><td><code>engine/Cargo.toml:10</code></td></tr>
+    <tr><td>AGENTS dice 1.98.1 MSVC / 1.88</td><td><code>engine/AGENTS.md:95</code></td></tr>
+    <tr><td>COMPILAR exige Visual Studio</td><td><code>docs/COMPILAR.md:8-9</code></td></tr>
+    <tr><td>Clippy falla en <code>build.rs:99</code></td><td><code>exo/build.rs:99</code>; salida de <code>cargo clippy</code></td></tr>
+    <tr><td>Icono GNU no versionado</td><td><code>exo/build.rs:22-29</code>; <code>.gitignore:42</code></td></tr>
+    <tr><td>Hardware fijo en <code>write_settings</code></td><td><code>exo/src/main.rs:245-256</code></td></tr>
+    <tr><td>El preflight usa <code>C:\Windows\INF</code></td><td><code>exo/src/ui/mod.rs:410-447</code></td></tr>
+    <tr><td>Nombre de clase ABI</td><td><code>exo/src/ui/mod.rs:198, 256, 263</code>; <code>engine/crates/vaca-gpu/src/host/menu.rs:853</code>; <code>engine/crates/vaca-hle/src/modules/gameinput.rs:4468</code></td></tr>
+  </tbody>
+</table>
+
+<h2 id="limites">13. Límites de esta auditoría</h2>
+<ul>
+  <li>No se ejecutó la suite del motor (1.233 tests) ni se recompiló el motor; solo se ejecutaron los 24 tests del lanzador y un clippy que falla en <code>build.rs</code>.</li>
+  <li>No se jugó ni se probó en una segunda GPU. Las conclusiones sobre DLSS/FG/RT son de código y de la documentación del repo, no de una captura en vivo.</li>
+  <li>El motor tiene 412.720 líneas; se revisó la cadena de ajustes y los módulos que la consumen, no cada línea de <code>vaca-gpu</code>/<code>vaca-shader</code>.</li>
+  <li>El <strong>renombrado</strong> está sin commitear. Si se cambia de rama o se hace <code>git checkout</code>, se pierde; el preset Rendimiento y el preflight ya están en <code>f94f6a8</code>. Conviene commitear el renombrado o guardar un parche.</li>
+  <li>Quedan 5 <code>California</code> en el nombre de clase Win32; se conservan a propósito para no romper el <code>neon-engine.exe</code> ya compilado. Si se quieren quitar, hay que tocar los dos lados y recompilar el motor.</li>
+</ul>
+
+<footer>
+  Informe generado el 6 de diciembre de 2026 sobre el árbol de trabajo de <code>C:\Users\usuario\Desktop\GALIFORNIA</code>. Las referencias <code>archivo:línea</code> son reproducibles con el contenido actual. Este documento sustituye al anterior <code>AUDIT-COMPLETO.html</code>, que contenía mappings inventados (por ejemplo, un <code>VACA_PRESET</code> que no existe).
+</footer>
+
+</main>
+</body>
+</html>

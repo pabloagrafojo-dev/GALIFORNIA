@@ -1,0 +1,24 @@
+# Copy to `vaca.toml` (git-ignored) and point it at YOUR files.
+# Every path must be OUTSIDE the repository; the tools refuse otherwise.
+# Environment variables (shown below) take precedence over this file.
+# VACA_CONFIG selects a different config file.
+
+[paths]
+# Your own dump of the title.     env: VACA_GAME_DIR
+game_dir = 'D:\vaca-data\game'
+
+# Derived data. Default: %LOCALAPPDATA%\vaca\cache.   env: VACA_CACHE_DIR
+# cache_dir = 'D:\vaca-data\cache'
+
+# Wine: setting this directory opts in to sparse physical-page pool files.
+# VACA_FILE_BACKED_PAGES=0 disables; =1 uses this or <cache_dir>\physical-pages.
+# The default remains pagefile backing and does not change Wine's /tmp use.
+# physical_pages_dir = 'D:\vaca-data\cache\physical-pages'
+
+# What titles save (persistent local storage), kept apart from the cache.
+# Default: %LOCALAPPDATA%\vaca\data.   env: VACA_DATA_DIR
+# data_dir = 'D:\vaca-data\data'
+
+# Other Xbox Series titles used to test platform-level code.
+# env: VACA_TEST_TITLES (separated by ';')
+test_titles = []
